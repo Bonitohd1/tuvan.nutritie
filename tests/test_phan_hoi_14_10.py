@@ -94,8 +94,8 @@ with sync_playwright() as p:
 
         # ---- ảnh sản phẩm "cùng 1 nền" (khách 13/10 + 23/9: Pedia + ảnh cùng nền)
         pg.evaluate("go('sp');draw()"); pg.wait_for_timeout(300)
-        gr = pg.evaluate("""async()=>{document.querySelectorAll('img').forEach(i=>i.loading='eager');await new Promise(r=>setTimeout(r,700));var im=[...document.querySelectorAll('#view .sku-img img, #view .pcard img')];return {n:im.length,broken:im.filter(i=>!(i.complete&&i.naturalWidth>0)).length,allPng:im.every(i=>/products\/\w+\.png/.test(i.getAttribute('src')||'')),base64:im.some(i=>/^data:/.test(i.getAttribute('src')||''))}}""")
-        check(T('lưới SP: cả 7 lon có ảnh, tất cả dùng products/*.png (cùng kiểu cắt nền), KHÔNG còn ảnh base64 nền cảnh'), gr['n']>=7 and gr['broken']==0 and gr['allPng'] and not gr['base64'], gr)
+        gr = pg.evaluate("""async()=>{document.querySelectorAll('img').forEach(i=>i.loading='eager');await new Promise(r=>setTimeout(r,700));var im=[...document.querySelectorAll('#view .sku-img img, #view .pcard img, #view .sp-card img')];return {n:im.length,broken:im.filter(i=>!(i.complete&&i.naturalWidth>0)).length,allPng:im.every(i=>/products\/[\w-]+\.(png|webp)/.test(i.getAttribute('src')||'')),base64:im.some(i=>/^data:/.test(i.getAttribute('src')||''))}}""")
+        check(T('lưới SP (thiết kế 10/12: chỉ 3 SP người lớn có ảnh, trẻ em là dòng không ảnh): ảnh tải được, đều là ảnh cắt nền products/*, KHÔNG base64'), gr['n']==3 and gr['broken']==0 and gr['allPng'] and not gr['base64'], gr)
         pd = pg.evaluate("""async()=>{openP('pedia');await new Promise(r=>setTimeout(r,600));var im=document.querySelector('#sheetin .hero-cut, #sheetin .phero img');var ok=im&&im.complete&&im.naturalWidth>0&&/products\/pedia\.png/.test(im.getAttribute('src')||'');closeP();return ok}""")
         check(T('Pedia: trang chi tiết có ảnh lon (products/pedia.png), không còn bắt cơm'), pd, pd)
         check(T('mã nguồn: đã gỡ ảnh nhúng base64 nền cảnh (DIMG rỗng) để nhẹ file + đồng bộ nền'), pg.evaluate("Object.keys(DIMG).length")==0, pg.evaluate("Object.keys(DIMG).length"))
