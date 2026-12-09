@@ -2265,6 +2265,7 @@ function tvStep4(){var contra=contraCheck();
    SP trẻ em (SP_KIDS: độ tuổi đều chạm dưới 24 tháng) KHÔNG có ảnh lon ở danh mục, đứng sau câu sữa mẹ (NĐ 100).
    Mỗi thẻ / dòng mang data-pid (phép thử đếm đủ 8). */
 var SP_KIDS=["baby","bio","pedia","growiq","colostrum"];
+var SP_KID_IC={baby:"nz_miendich",bio:"nz_tieuhoa",pedia:"nz_cannang",growiq:"nz_chieucao",colostrum:"nz_naobo"};/* dòng SP trẻ em: biểu tượng nhóm dưỡng chất (bộ orb màn mở đầu), KHÔNG ảnh lon (NĐ 100) */
 var SP_CHIP={canxipro:"Người trưởng thành",glupro:"Người tiểu đường",mama:"Phụ nữ có thai, cho con bú"};
 var PNG_BG={canxipro:1,mama:1,glupro:1};/* ảnh gốc khách có nền cảnh, thu về 900px */
 function spCat(id){return SP_KIDS.indexOf(id)>=0?"kids":(id==="mama"?"mama":"adult");}
@@ -2280,7 +2281,7 @@ function renderSP(){var cat=S.spCat||"all";
    h+='<div class="spx-card press" data-pid="'+p.id+'" role="button" tabindex="0" onclick="openP(\''+p.id+'\')"><div class="spx-ph"><img'+(bg?'':' class="cut"')+' src="'+(bg?'products/'+p.id+'-bg.webp?v=1':prodSrc(p.id))+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.onerror=null;this.className=\'cut\';this.src=pimg(\''+p.id+'\')"></div><div class="spx-b"><div class="spx-nm">'+esc(p.name)+'</div><span class="spx-chip"'+(p.id==="mama"?' style="background:#FCE8EC;color:#A3123F"':'')+'>'+esc(SP_CHIP[p.id]||p.tag)+'</span>'+(sb?'<div>'+sb+'</div>':'')+'<span class="spx-go">Xem chi tiết'+ic('chevron_right')+'</span></div></div>';});
   h+='</div>';}
  if(kids.length){h+='<div class="spx-h" style="margin-top:26px">Dành cho trẻ em</div><div style="margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#E6F2FB;font-size:13.5px;line-height:1.5"><b style="color:var(--navy)">Sữa mẹ là thức ăn tốt nhất cho sức khỏe và sự phát triển toàn diện của trẻ nhỏ.</b></div>';
-  kids.forEach(function(p){h+='<button class="spx-row press" data-pid="'+p.id+'" onclick="openP(\''+p.id+'\')"><span style="display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#E6F4FB;color:var(--sky);flex:none;font-size:20px">'+ic('lock')+'</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><b style="font-weight:800;font-size:15.5px">'+esc(p.name)+'</b><span style="font-size:13px;color:#4A5578">'+esc(p.tag)+'</span></span><span style="color:var(--red);flex:none;font-size:22px">'+ic('chevron_right')+'</span></button>';});}
+  kids.forEach(function(p){h+='<button class="spx-row press" data-pid="'+p.id+'" onclick="openP(\''+p.id+'\')"><img src="assets/icons/'+(SP_KID_IC[p.id]||'nz_miendich')+'.png" alt="" width="56" height="56" loading="lazy" style="width:56px;height:56px;flex:none;object-fit:contain"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><b style="font-weight:800;font-size:15.5px">'+esc(p.name)+'</b><span style="font-size:13px;color:#4A5578">'+esc(p.tag)+'</span></span><span style="color:var(--red);flex:none;font-size:22px">'+ic('chevron_right')+'</span></button>';});}
  return h;}
 var sheet=document.getElementById('sheet'),sheetin=document.getElementById('sheetin');
 function openP(id){var p=P(id);if(!p)return;
