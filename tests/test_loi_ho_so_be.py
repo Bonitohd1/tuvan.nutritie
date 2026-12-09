@@ -159,8 +159,8 @@ with sync_playwright() as p:
         z1 = pg.evaluate("(()=>{const b=babies()[0];return babyAgeC(b,nowISO())})()")
         z0 = pg.evaluate("(()=>{const b=babies()[0];return ageMo(b.ngaySinh,nowISO())})()")
         check(T('V2: biểu đồ dùng tuổi hiệu chỉnh (nhỏ hơn tuổi thật ~1,8 tháng)'), 1.5 < (z0 - z1) < 2.1, (z0, z1))
-        pg.evaluate("(()=>{const b=babies()[0];b.ngaySinh=ISO25();})".replace('ISO25()', "(function(){const d=new Date();d.setMonth(d.getMonth()-25);return d.toISOString().slice(0,10)})()"))
-        z25 = pg.evaluate("(()=>{const b={ngaySinh:(function(){const d=new Date();d.setMonth(d.getMonth()-25);return d.toISOString().slice(0,10)})(),snt:8};return [babyAgeC(b,nowISO()),ageMo(b.ngaySinh,nowISO())]})()")
+        pg.evaluate("(()=>{const b=babies()[0];b.ngaySinh=ISO25();})".replace('ISO25()', "(function(){const d=new Date();d.setMonth(d.getMonth()-25);return d.toLocaleDateString('sv-SE')})()"))
+        z25 = pg.evaluate("(()=>{const b={ngaySinh:(function(){const d=new Date();d.setMonth(d.getMonth()-25);return d.toLocaleDateString('sv-SE')})(),snt:8};return [babyAgeC(b,nowISO()),ageMo(b.ngaySinh,nowISO())]})()")
         check(T('V2: quá 24 tháng tuổi thật thì HẾT hiệu chỉnh'), abs(z25[0] - z25[1]) < 1e-9, z25)
         pg.close()
 

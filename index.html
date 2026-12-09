@@ -54,6 +54,9 @@
   .hdr-tt{display:flex;flex-direction:column;line-height:1.12;min-width:0}
   .hdr-tt b{font-family:var(--fd);font-size:16px;font-weight:700;color:var(--navy);letter-spacing:-.01em}
   .hdr-tt span{font-size:11px;color:var(--on-var);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+  /* < 360px (Anti 10/12): chữ chỉ còn ~55px -> "Trợ lý tư vấn" / "Đúng nh…" bị cắt vô nghĩa. Ẩn khối chữ, logo Nutritie
+     đã nói đủ thương hiệu; giữ nguyên các nút 44px. */
+  @media (max-width:359px){.hdr-tt{display:none}}
   .avatar{width:38px;height:38px;border-radius:50%;object-fit:contain;background:radial-gradient(circle at 50% 36%,#eef7fe,#bfe3f5);border:2px solid #fff;box-shadow:var(--sh1);flex-shrink:0}
   /* DRAWER */
   #dtog{display:none}
@@ -730,7 +733,7 @@
   .pr-pe.big{font-size:96px}
   .pr-pbody{padding:11px 12px 13px}
   .pr-pn{font-family:var(--fh);font-weight:800;font-size:14px;color:var(--navy);line-height:1.2}
-  .pr-ptag{display:inline-block;font-family:var(--fd);font-weight:700;font-size:10.5px;color:var(--red);margin:3px 0 4px}
+  .pr-ptag{display:inline-block;font-family:var(--fd);font-weight:700;font-size:10.5px;color:#0E6C99;margin:3px 0 4px}
   .pr-ptl{font-family:var(--fd);font-size:11.5px;color:#48506a;line-height:1.4}
   .pr-phero{position:relative;aspect-ratio:16/11;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .pr-phero img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain}
@@ -812,7 +815,7 @@
   .pres-s{margin-top:3px;font-size:12.5px;line-height:1.4;color:#4A5578}
   .pres-go{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#EEF3FB;color:var(--navy);font-size:20px}
   .rw-home{position:relative;overflow:hidden;border-radius:var(--r);padding:16px;color:#fff;background:linear-gradient(135deg,#26327E,#141E4C);box-shadow:var(--sh2)}
-  .rw-home .rw-coins{position:absolute;right:-8px;top:-14px;font-size:82px;opacity:.13;transform:rotate(-12deg);pointer-events:none}
+  .rw-home .rw-coins{position:absolute;right:-10px;top:-16px;line-height:0;opacity:.16;transform:rotate(-12deg);pointer-events:none}
   .rw-home .rw-lbl{font-size:11px;opacity:.85;font-weight:700;letter-spacing:.04em;text-transform:uppercase;position:relative}
   .rw-home .rw-bal{font-family:var(--fd);font-weight:800;font-size:30px;line-height:1.1;margin-top:2px;position:relative}
   .rw-home .rw-bal small{font-size:14px;font-weight:700;opacity:.9}
@@ -876,6 +879,7 @@
   .card h3,.sec-l h3{overflow-wrap:anywhere}
   .bo-ban{border-radius:18px;overflow:hidden;box-shadow:0 4px 18px rgba(30,58,95,.16);background:#e9f2fb;line-height:0}
   .bo-ban img{display:block;width:100%;height:auto}
+  .bo-sme{padding:9px 14px;background:#E6F2FB;color:var(--navy);font:600 12.5px/1.45 var(--fb,inherit)}
   .dr-article{background:#fff;margin:12px;border-radius:16px;padding:18px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
   .dr-foot{flex-shrink:0;display:flex;align-items:center;gap:12px;padding:11px 15px;background:#111834}
   .dr-foot .dis{font-size:11px;color:#5B6473;flex:1;line-height:1.45}
@@ -1973,7 +1977,7 @@ function weeklyCardHTML(){
   +'<div class="ms-list">'+rows+'</div></div>';
 }
 /* Banner bộ 7 sản phẩm (ảnh chị Thúy gửi). Chỉ PG thấy; không đưa vào chế độ Trình khách vì có hình lon Baby/Bio (trẻ dưới 24 tháng, NĐ 100). */
-function boBanner(go_){ return '<div class="bo-ban'+(go_?' press':'')+'"'+(go_?' onclick="go(\'sp\')" style="cursor:pointer"':'')+'><img src="assets/bo-nutritie.jpg?v=6" alt="Bộ sản phẩm Nutritie" onerror="this.parentNode.remove()"></div>'; }
+function boBanner(go_){ return '<div class="bo-ban'+(go_?' press':'')+'"'+(go_?' onclick="go(\'sp\')" style="cursor:pointer"':'')+'><div class="bo-sme">'+esc(SME_VI)+'</div><img src="assets/bo-nutritie.jpg?v=6" alt="Bộ sản phẩm Nutritie" onerror="this.parentNode.remove()"></div>'; }
 function renderHome(){
  var zr=ZONES.map(function(z){return '<div class="zcard press" onclick="startTV()" style="--zc:'+z[3]+'"><div class="zi"><img src="'+zicon(z[0])+'" alt="" onerror="this.style.display=\'none\'"></div><div class="zn">'+z[0]+'</div><div class="zd">'+z[1]+'</div><span class="zbadge">'+z[2]+'</span></div>';}).join('');
  var tr=TRUST.map(function(t){return '<div class="trust-it"><div class="ti" style="background:'+t[4]+'">'+ic(t[3])+'</div><div style="flex:1"><b>'+t[1]+'</b><span>'+t[2]+'</span></div><span class="chk">'+ic('check_circle')+'</span></div>';}).join('');
@@ -3181,7 +3185,7 @@ function renderRewards(){ var b=xuBal(),free=_spinFreeLeft()>0;
     +(used?'<span class="rw-status used">Đã dùng</span>':'<span class="rw-status wait" style="cursor:pointer" onclick="rwMarkUsed('+i+')">Chờ nhận tại quầy</span>')+'</div>';
  }).join(''):'<div style="font-size:12.5px;color:var(--on-var);padding:2px 2px 4px">Chưa đổi quà nào. Tích Xu và đổi những phần quà hấp dẫn nhé!</div>';
  return '<div class="sec" style="margin-bottom:12px"><div class="sec-l"><div class="sec-ic" style="background:var(--warn-s);color:var(--warn-d)">'+ic('redeem')+'</div><div><h3>Kho đổi quà</h3><div class="sub">Dùng Xu thưởng đổi quà hấp dẫn</div></div></div></div>'
-  +'<div class="rw-home"><span class="rw-coins">🪙</span><div class="rw-lbl">Số dư Ví Xu</div><div class="rw-bal">'+b+' <small>Xu</small></div>'
+  +'<div class="rw-home"><span class="rw-coins" aria-hidden="true"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 8.2l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/></svg></span><div class="rw-lbl">Số dư Ví Xu</div><div class="rw-bal">'+b+' <small>Xu</small></div>'
    +'<div class="rw-btns"><button class="rw-gbtn g1" onclick="openWheel()">'+ic('casino')+(free?'Quay MIỄN PHÍ hôm nay':'Vòng quay may mắn')+'</button></div></div>'
   +'<div class="sec" style="margin:16px 0 10px"><div class="sec-l"><div class="sec-ic">'+ic('sell')+'</div><h3 style="font-size:15px">Chọn quà để đổi</h3></div></div><div class="rw-grid">'+cards+'</div>'
   +'<div class="sec" style="margin:18px 0 10px"><div class="sec-l"><div class="sec-ic">'+ic('receipt_long')+'</div><h3 style="font-size:15px">Quà đã đổi</h3></div></div>'+hrows
@@ -3603,7 +3607,7 @@ function presRender(){ var p=document.getElementById('present'); if(!p)return;
  }
  else {
    body='<div class="pr-h">Sản phẩm Nutritie 🥛</div><div class="pr-sub">Chạm vào từng sản phẩm để xem chi tiết</div>'
-    +'<div class="pr-pgrid">'+PRODUCTS.map(function(pr,pi){var hid=PRES_HIDE.indexOf(pr.id)>=0,bg=hid?'':bgimg(pr.id),im=hid?'':pimg(pr.id);var pic=bg?'<img class="bgi" src="'+bg+'" alt="'+esc(pr.name)+'" onerror="this.onerror=null;this.classList.remove(\'bgi\');this.src=\''+im+'\'">':(im?'<img src="'+im+'" alt="" data-fb="pr-pe" data-e="'+esc(pr.e)+'" onerror="presFb(this)">':'<span class="pr-pe">'+esc(pr.e)+'</span>');return '<div class="pr-pcard" onclick="presProduct(\''+pr.id+'\')" style="animation-delay:'+(pi*55)+'ms"><div class="pr-pimg"'+(bg?'':' style="background:'+pr.grad+'"')+'>'+pic+'</div><div class="pr-pbody"><div class="pr-pn">'+esc(pr.name)+'</div><div class="pr-ptag">'+esc(hid?'Dành cho trẻ nhỏ':pr.tag)+'</div><div class="pr-ptl">'+esc(hid?'Hỏi tư vấn viên để được hướng dẫn':pr.tl)+'</div></div></div>';}).join('')+'</div>';
+    +'<div class="pr-nd100" style="margin:0 0 12px">'+ic('info')+'<span>'+esc(SME_VI)+'</span></div>'+'<div class="pr-pgrid">'+PRODUCTS.map(function(pr,pi){var hid=PRES_HIDE.indexOf(pr.id)>=0,bg=hid?'':bgimg(pr.id),im=hid?'':pimg(pr.id);var pic=bg?'<img class="bgi" src="'+bg+'" alt="'+esc(pr.name)+'" onerror="this.onerror=null;this.classList.remove(\'bgi\');this.src=\''+im+'\'">':(im?'<img src="'+im+'" alt="" data-fb="pr-pe" data-e="'+esc(pr.e)+'" onerror="presFb(this)">':'<span class="pr-pe">'+esc(pr.e)+'</span>');return '<div class="pr-pcard" onclick="presProduct(\''+pr.id+'\')" style="animation-delay:'+(pi*55)+'ms"><div class="pr-pimg"'+(bg?'':' style="background:'+pr.grad+'"')+'>'+pic+'</div><div class="pr-pbody"><div class="pr-pn">'+esc(pr.name)+'</div><div class="pr-ptag">'+esc(hid?'Dành cho trẻ nhỏ':pr.tag)+'</div><div class="pr-ptl">'+esc(hid?'Hỏi tư vấn viên để được hướng dẫn':pr.tl)+'</div></div></div>';}).join('')+'</div>';
  }
  p.innerHTML='<div class="pr-top"><div class="pr-topbar"><img class="pr-logo" src="'+LOGO+'" alt="Nutritie" onerror="this.remove()"><div class="pr-brand">Nutritie<span>Dinh dưỡng chuẩn công bố cho cả nhà</span></div><button class="pr-close" onclick="closePresent()">'+ic('close')+'Đóng</button></div><div class="pr-nav">'+nav+'</div></div><div class="pr-body">'+body+'</div>';
  if(typeof fillIcons==="function")fillIcons();

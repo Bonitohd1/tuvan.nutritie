@@ -122,10 +122,10 @@ with sync_playwright() as p:
         check(T('mẹ bầu số liệu hợp lý: qua bước 3'), st[0] == 3, st)
         # ---- #A 05/11 (khách báo): bước 1 theo NGÀY SINH cho trẻ 1-17 (next1), không chỉ đường nhập tuổi ----
         def next1_dob_y(obj, years):
-            return pg.evaluate("""([o,y])=>{startTV();var d=new Date();d.setFullYear(d.getFullYear()-y);var dob=d.toISOString().slice(0,10);
+            return pg.evaluate("""([o,y])=>{startTV();var d=new Date();d.setFullYear(d.getFullYear()-y);var dob=d.toLocaleDateString('sv-SE');
               S.user={obj:o,gender:'Trai',dob:dob,consent:false,phone:'',hist:['Không có'],preterm:''};S.step=1;window.__t=[];next1();return [S.step,__t.length?__t[__t.length-1]:'']}""", [obj, years])
         def next1_dob_mo(obj, months):
-            return pg.evaluate("""([o,mo])=>{startTV();var d=new Date();d.setMonth(d.getMonth()-mo);var dob=d.toISOString().slice(0,10);
+            return pg.evaluate("""([o,mo])=>{startTV();var d=new Date();d.setMonth(d.getMonth()-mo);var dob=d.toLocaleDateString('sv-SE');
               S.user={obj:o,gender:'Trai',dob:dob,consent:false,phone:'',hist:['Không có'],preterm:''};S.step=1;window.__t=[];next1();return [S.step,__t.length?__t[__t.length-1]:'']}""", [obj, months])
         st = next1_dob_y('tre_1_10', 13)
         check(T('trẻ 13 tuổi nhập NGÀY SINH: QUA bước 2 (trước đây chặn "trẻ 1-10 tuổi")'), st[0] == 2, st)
@@ -150,7 +150,7 @@ with sync_playwright() as p:
             check(T(f'{obj}, ngày sinh cách {mo} tháng: chặn ở bước 1 ("{key}")'), st[0] == 1 and key in st[1], st)
 
         # ---- đổi đối tượng giữa chừng ----
-        st = pg.evaluate("""()=>{startTV();S.user.obj='tre_0_12';S.user.name='Bo';S.user.preterm='6';S.user.gender='Nam';S.user.dob=(function(){var d=new Date();d.setMonth(d.getMonth()-5);return d.toISOString().slice(0,10)})();S.user.consent=true;S.user.phone='0912345678';S.m={months:5,w:6.5,h:62};S.needs=['Tăng chiều cao'];
+        st = pg.evaluate("""()=>{startTV();S.user.obj='tre_0_12';S.user.name='Bo';S.user.preterm='6';S.user.gender='Nam';S.user.dob=(function(){var d=new Date();d.setMonth(d.getMonth()-5);return d.toLocaleDateString('sv-SE')})();S.user.consent=true;S.user.phone='0912345678';S.m={months:5,w:6.5,h:62};S.needs=['Tăng chiều cao'];
           setObj('adult');S.m={w:60,h:170};S.cls=classify();S.step=4;draw();var t=document.getElementById('view').textContent;return {name:S.user.name,dob:S.user.dob,phone:S.user.phone,needs:S.needs.length,t:t}}""")
         check(T('đổi từ bé 0–12 tháng sang người lớn: xoá tên bé, ngày sinh, SĐT, sinh non, nhu cầu cũ'),
               st['name'] == '' and st['dob'] == '' and st['phone'] == '' and st['needs'] == 0 and 'sinh non' not in st['t'] and 'Tăng chiều cao' not in st['t'], {k: st[k] for k in ('name', 'dob', 'phone', 'needs')})

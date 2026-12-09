@@ -28,7 +28,7 @@ def check(n, ok, det=''):
     res.append(bool(ok)); print(('OK   ' if ok else 'FAIL ') + n + ('' if ok else '  ' + str(det)))
 
 
-ISO = "(a)=>{const d=new Date();d.setFullYear(d.getFullYear()-a[0]);d.setMonth(d.getMonth()-a[1]);return d.toISOString().slice(0,10)}"
+ISO = "(a)=>{const d=new Date();d.setFullYear(d.getFullYear()-a[0]);d.setMonth(d.getMonth()-a[1]);return d.toLocaleDateString('sv-SE')}"
 
 
 def txt(pg):
