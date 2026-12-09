@@ -1239,9 +1239,40 @@
   .pr-doss{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.08);color:#EAF1FF;font-size:13px;margin-bottom:7px;cursor:pointer}
   .pr-doss span{flex:1;min-width:0}
   .pr-doss em{font-style:normal;font-size:11px;color:#9fb0c8}
+  /* Chế độ đối tác (?mode=tuvan): giấu mọi lối sang đơn / khách / hồ sơ bé / AI / ưu đãi / quản trị */
+  html.nt-partner .fab,html.nt-partner .nav-plus,html.nt-partner #cartb,html.nt-partner #notib,html.nt-partner #hdav,html.nt-partner #nav button[data-t=home],html.nt-partner .nt-consent,
+  html.nt-partner [onclick*="cartAdd"],html.nt-partner [onclick*="orderFromRec"],html.nt-partner [onclick*="presResult"],html.nt-partner [onclick*="openPresent"],
+  html.nt-partner [onclick*="openAsst"],html.nt-partner [onclick*="openNoti"],html.nt-partner [onclick*="openWheel"],html.nt-partner [onclick*="doLogout"],
+  html.nt-partner [onclick*="go('home')"],html.nt-partner [onclick*="go('growth')"],html.nt-partner [onclick*="go('makeorder')"],html.nt-partner [onclick*="go('orders')"],
+  html.nt-partner [onclick*="go('crm')"],html.nt-partner [onclick*="go('stats')"],html.nt-partner [onclick*="go('profile')"],html.nt-partner [onclick*="go('rank')"],
+  html.nt-partner [onclick*="go('rewards')"],html.nt-partner [onclick*="go('quiz')"],html.nt-partner [onclick*="go('promo')"],html.nt-partner [onclick*="go('stock')"],
+  html.nt-partner [onclick*="go('feedback')"],html.nt-partner [onclick*="go('csr')"],html.nt-partner [onclick*="go('admin')"]{display:none!important}
+  .nt-back{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 12px 6px;padding:0 12px;border-radius:12px;background:var(--navy);color:#fff!important;font-weight:700;text-decoration:none}
+  .nt-pbadge{margin:2px 12px 12px;padding:9px 12px;border-radius:12px;background:#EEF3FF;color:var(--navy);font-size:12px;line-height:1.5}
 </style>
 </head>
 <body>
+<script>/* CHẾ ĐỘ ĐỐI TÁC (10/12/2026, Bi'S MART gắn link vào LMS của họ): mở bằng ?mode=tuvan -> CHỈ còn Tư vấn, Sản phẩm, Hỏi-Đáp,
+   Tài liệu. Ẩn quản trị / đơn / khách / hồ sơ bé / xếp hạng / ưu đãi / trợ lý AI, và CHẶN MỌI lời gọi ra máy chủ (kể cả /api cùng
+   tên miền) — nhân viên đối tác dùng không để lại đơn, phiên tư vấn, SĐT khách nào trong hệ thống Isopharma.
+   Nhớ trong sessionStorage (theo TỪNG TAB): tải lại trang vẫn giữ chế độ; tab PG nội bộ khác không bị ảnh hưởng.
+   Đây là GIỚI HẠN GIAO DIỆN, không phải phân quyền: bỏ ?mode=tuvan đi là ra app đầy đủ (vốn đã công khai). */
+(function(){var on=false,re=/[?&]mode=tuvan(&|$)/;
+ try{ if(re.test(location.search))sessionStorage.setItem('nt_mode','tuvan'); on=sessionStorage.getItem('nt_mode')==='tuvan'; }catch(e){ on=re.test(location.search); }
+ window.NT_PARTNER=on; window.NT_ALLOW=['tuvan','sp','qa','docs']; window.NT_BACK=''; if(!on)return;
+ /* Nút "Quay lại hệ thống đào tạo": LMS gắn ?back=<địa chỉ>. CHỈ nhận địa chỉ https có NGUỒN nằm đúng danh sách cho phép
+    (chặn biến app thành cầu chuyển hướng sang trang lạ). Danh sách đang RỖNG -> nút không hiện: chờ Bi'S MART gửi tên miền
+    (*.pages.dev của họ) thì thêm vào NT_BACK_ALLOW, vd ['https://ten-cua-ho.pages.dev']. Chữ ký HMAC họ nói sẽ cấp phải kiểm ở
+    MÁY CHỦ (khoá không được nằm trong mã trang công khai) — chưa có máy chủ cho việc này, nên hiện chỉ dùng danh sách cho phép. */
+ var NT_BACK_ALLOW=(window.NT_BACK_ALLOW||[]).slice();
+ try{ var bq=new URLSearchParams(location.search).get('back'); if(bq){ var bu=new URL(bq); if(bu.protocol==='https:'&&NT_BACK_ALLOW.indexOf(bu.origin)>=0)sessionStorage.setItem('nt_back',bu.href); }
+      var bs=sessionStorage.getItem('nt_back'); if(bs){ var bu2=new URL(bs); if(bu2.protocol==='https:'&&NT_BACK_ALLOW.indexOf(bu2.origin)>=0)window.NT_BACK=bu2.href; } }catch(e){}
+ document.documentElement.classList.add('nt-partner');
+ function ok(u){ try{ var x=new URL(String(u),location.href); return x.origin===location.origin && x.pathname.indexOf('/api/')!==0; }catch(e){ return false; } }
+ var f=window.fetch; if(f)window.fetch=function(u,o){ var url=(u&&typeof u==='object'&&u.url)?u.url:u; if(!ok(url)){ if(window.console)console.info('Che do doi tac: chan goi',String(url).slice(0,80)); return Promise.reject(new Error('Che do doi tac: khong gui du lieu ra may chu')); } return f.apply(this,arguments); };
+ try{ if(navigator.sendBeacon)navigator.sendBeacon=function(){ return false; }; }catch(e){}
+ var xo=XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open=function(m,u){ if(!ok(u))throw new Error('Che do doi tac: khong gui du lieu ra may chu'); return xo.apply(this,arguments); };
+})();</script>
 <input type="checkbox" id="dtog">
 <label class="backdrop" for="dtog"></label>
 <aside class="drawer">
@@ -1928,7 +1959,7 @@ function kidBlock(){var u=S.user,ok=kidDobOK();
  var h='<label>Tên bé (không bắt buộc)</label><input value="'+esc(u.name||"")+'" oninput="S.user.name=this.value" placeholder="VD: Bé Bo">'
   +'<label>Ngày sinh của bé</label><input type="date" value="'+esc(u.dob||"")+'" max="'+nowISO()+'" oninput="S.user.dob=this.value" onblur="setKidDob(this.value)">'
   +'<div style="font-size:12px;line-height:1.5;margin:8px 0 10px;color:var(--on-var)">'+kidDobLine()+'</div>';/* 07/11: margin-top duong cho dong "Tuoi cua be" khong dinh sat o ngay sinh (truoc -2px bi de) */
- if(ok)h+='<div style="margin-top:6px;padding:11px 12px;border:1.5px solid var(--line);border-radius:14px;background:#F7F9FD">'
+ if(ok)h+='<div class="nt-consent" style="margin-top:6px;padding:11px 12px;border:1.5px solid var(--line);border-radius:14px;background:#F7F9FD">'
   +'<div style="font-size:12px;font-weight:700;color:var(--on-var);margin-bottom:5px">Đọc cho khách trước khi lưu SĐT</div>'
   +'<div style="font-size:12.5px;line-height:1.6;margin-bottom:9px">“'+CONSENT_TXT+'”</div>'
   +'<div class="chips">'+[["Khách đồng ý",true],["Khách không đồng ý",false]].map(function(x){return '<div class="chip'+(u.consent===x[1]?" on":"")+'" onclick="S.user.consent='+x[1]+';draw()">'+x[0]+'</div>';}).join("")+'</div>'
@@ -1939,7 +1970,7 @@ function kidBlock(){var u=S.user,ok=kidDobOK();
  * Câu đồng ý cho người lớn là về lưu SĐT để chăm sóc (Luật 91/2025 PII), khác câu trẻ em (theo dõi tăng trưởng bé). */
 var CONSENT_TXT_ADULT="Để tư vấn và chăm sóc dinh dưỡng tốt hơn, Nutritie xin lưu số điện thoại của anh/chị để tư vấn và nhắc lịch chăm sóc. Anh/chị có thể yêu cầu ngừng tư vấn hoặc xoá thông tin bất cứ lúc nào. Anh/chị đồng ý không ạ?";
 function adultBlock(){var u=S.user;
- return '<div style="margin-top:6px;padding:11px 12px;border:1.5px solid var(--line);border-radius:14px;background:#F7F9FD">'
+ return '<div class="nt-consent" style="margin-top:6px;padding:11px 12px;border:1.5px solid var(--line);border-radius:14px;background:#F7F9FD">'
   +'<div style="font-size:12px;font-weight:700;color:var(--on-var);margin-bottom:5px">Đọc cho khách trước khi lưu SĐT</div>'
   +'<div style="font-size:12.5px;line-height:1.6;margin-bottom:9px">“'+CONSENT_TXT_ADULT+'”</div>'
   +'<div class="chips">'+[["Khách đồng ý",true],["Khách không đồng ý",false]].map(function(x){return '<div class="chip'+(u.consent===x[1]?" on":"")+'" onclick="S.user.consent='+x[1]+';draw()">'+x[0]+'</div>';}).join("")
@@ -3521,7 +3552,7 @@ function openCustomer(phone){ var cs=crmCustomers(),c=null; for(var i=0;i<cs.len
 function toggleCare(phone){ var d=crmData(); if(!d[phone])d[phone]={}; d[phone].care=!d[phone].care; crmSet(d); openCustomer(phone); }
 
 var DRAWER=[["trending_up","Biểu đồ tăng trưởng","growth"],["add_shopping_cart","Lên đơn","makeorder"],["receipt_long","Đơn của tôi","orders"],["person","Khách hàng (CRM)","crm"],["query_stats","Thống kê & báo cáo","stats"],["account_circle","Hồ sơ","profile"],["leaderboard","Xếp hạng","rank"],["redeem","Kho đổi quà","rewards"],["quiz","Quiz nghiệp vụ","quiz"],["sell","Ưu đãi & CTKM","promo"],["article","Tài liệu đào tạo","docs"],["monitor_weight","Tồn kho","stock"],["rate_review","Cảm nhận khách hàng","feedback"],["volunteer_activism","Thiện nguyện","csr"],["shield","Quản trị","admin"]];
-function buildDrawer(){var pgline=S.pg?'<div style="padding:4px 12px 10px;font-size:12px;color:var(--on-var)">Đang trực: <b style="color:var(--navy);font-family:var(--fd)">'+esc(S.pg)+'</b></div>':'';
+function buildDrawer(){if(window.NT_PARTNER){document.getElementById('drawernav').innerHTML=(window.NT_BACK?'<a class="nt-back" href="'+esc(window.NT_BACK)+'" target="_top">'+ic('arrow_back')+'<span style="flex:1">Quay lại hệ thống đào tạo</span></a>':'')+'<div class="nt-pbadge">Bản tra cứu dành cho đối tác: Tư vấn · Sản phẩm · Hỏi-Đáp · Tài liệu. Không lưu thông tin khách.</div>'+DRAWER.filter(function(d){return NT_ALLOW.indexOf(d[2])>=0;}).map(function(d){var on=d[2]===S.tab;return '<a'+(on?' class="dact"':'')+' onclick="document.getElementById(\'dtog\').checked=false;go(\''+d[2]+'\')">'+ic(d[0])+'<span style="flex:1">'+d[1]+'</span>'+(on?'<span class="dcur"></span>':'')+'</a>';}).join('');return;}var pgline=S.pg?'<div style="padding:4px 12px 10px;font-size:12px;color:var(--on-var)">Đang trực: <b style="color:var(--navy);font-family:var(--fd)">'+esc(S.pg)+'</b></div>':'';
  var items=DRAWER.map(function(d){var on=d[2]&&d[2]===S.tab;var act=d[2]?"document.getElementById('dtog').checked=false;go('"+d[2]+"')":"document.getElementById('dtog').checked=false;toast('"+d[1]+" — bản kế tiếp')";var suf=d[2]?(on?'<span class="dcur"></span>':''):'<span class="soon">Sắp có</span>';return '<a'+(on?' class="dact"':'')+' onclick="'+act+'">'+ic(d[0])+'<span style="flex:1">'+d[1]+'</span>'+suf+'</a>';}).join('');
  var present='<a onclick="document.getElementById(\'dtog\').checked=false;openPresent()" style="border-top:1px solid var(--line);margin-top:6px">'+ic('co_present')+'<span style="flex:1">Trình khách</span></a>';
  var guide='<a onclick="document.getElementById(\'dtog\').checked=false;openGuide()">'+ic('help')+'<span style="flex:1">Hướng dẫn sử dụng</span></a>';
@@ -3729,7 +3760,7 @@ function renderAdmin(){
 function fitGauges(){ var gs=document.querySelectorAll('.gauge .gwrap'); for(var i=0;i<gs.length;i++){ var w=gs[i],m=w.querySelector('.gmark'); if(!m)continue; var sp=m.querySelector('span'),ar=m.querySelector('i'),W=w.clientWidth,pw=sp?sp.offsetWidth:0; if(!W||!pw)continue;
   var c=(parseFloat(m.getAttribute('data-pct'))||50)/100*W,half=pw/2+1,cc=Math.max(half,Math.min(W-half,c)); m.style.left=cc+'px'; if(ar){ ar.style.position='relative'; ar.style.left=(c-cc)+'px'; } } }
 window.addEventListener('resize',function(){ try{ fitGauges(); }catch(e){} });
-function draw(){V.innerHTML=S.tab==="home"?renderHome():S.tab==="tuvan"?renderTV():S.tab==="sp"?renderSP():S.tab==="growth"?renderGrowth():S.tab==="makeorder"?renderMakeOrder():S.tab==="orders"?renderOrders():S.tab==="stats"?renderStats():S.tab==="profile"?renderProfile():S.tab==="rank"?renderRank():S.tab==="quiz"?renderQuiz():S.tab==="promo"?renderPromo():S.tab==="docs"?renderDocs():S.tab==="feedback"?renderFeedback():S.tab==="csr"?renderCSR():S.tab==="crm"?renderCRM():S.tab==="stock"?renderStock():S.tab==="rewards"?renderRewards():S.tab==="admin"?renderAdmin():renderQA();V.style.animation='none';void V.offsetHeight;V.style.animation='';fitGauges();var cb=document.getElementById('cartb');if(cb)cb.style.display=cartCount()?'flex':'none';var cc=document.getElementById('cartn');if(cc)cc.textContent=cartCount();if(S.tab==="tuvan")saveSess();if(S.tab==="home"){try{if(typeof refreshNotifs==='function')refreshNotifs();}catch(e){}}updateBell();if(S.tab==="home")promoAuto();animateCounts(V);}
+function draw(){if(window.NT_PARTNER){if(S.user){S.user.consent=false;S.user.phone="";}if(NT_ALLOW.indexOf(S.tab)<0)S.tab="tuvan";}V.innerHTML=S.tab==="home"?renderHome():S.tab==="tuvan"?renderTV():S.tab==="sp"?renderSP():S.tab==="growth"?renderGrowth():S.tab==="makeorder"?renderMakeOrder():S.tab==="orders"?renderOrders():S.tab==="stats"?renderStats():S.tab==="profile"?renderProfile():S.tab==="rank"?renderRank():S.tab==="quiz"?renderQuiz():S.tab==="promo"?renderPromo():S.tab==="docs"?renderDocs():S.tab==="feedback"?renderFeedback():S.tab==="csr"?renderCSR():S.tab==="crm"?renderCRM():S.tab==="stock"?renderStock():S.tab==="rewards"?renderRewards():S.tab==="admin"?renderAdmin():renderQA();V.style.animation='none';void V.offsetHeight;V.style.animation='';fitGauges();var cb=document.getElementById('cartb');if(cb)cb.style.display=cartCount()?'flex':'none';var cc=document.getElementById('cartn');if(cc)cc.textContent=cartCount();if(S.tab==="tuvan")saveSess();if(S.tab==="home"){try{if(typeof refreshNotifs==='function')refreshNotifs();}catch(e){}}updateBell();if(S.tab==="home")promoAuto();animateCounts(V);}
 var _promoT=null;
 function promoAuto(){ if(_promoT){clearInterval(_promoT);_promoT=null;} var rail=document.getElementById('bnrail'); if(!rail||rail.children.length<2)return; var i=0,n=rail.children.length; _promoT=setInterval(function(){ var r=document.getElementById('bnrail'); if(!r){clearInterval(_promoT);_promoT=null;return;} i=(i+1)%n; var c=r.children[i]; if(c)r.scrollTo({left:c.offsetLeft-r.offsetLeft,behavior:'smooth'}); var dts=document.getElementById('bndots'); if(dts){for(var k=0;k<dts.children.length;k++)dts.children[k].className='bndot'+(k===i?' on':'');} },4200); }
 /* Lịch sử trình duyệt: không có thì nút Back / vuốt lại của Zalo-iPhone THOÁT hẳn app (chị Thúy 13/10/2026: "mở mục tài liệu ra ko quay lại dc"). */
@@ -3761,7 +3792,7 @@ window.addEventListener('popstate',function(ev){
   if(st&&st.ovl){ history.back(); return; }      /* mục lịch sử của lớp phủ đã đóng từ trước (mồ côi): bỏ qua, lùi tiếp */
   if(st&&st.tab){ _navPop=true; try{ go(st.tab); }finally{ _navPop=false; } return; }
   if(S.tab!=="home"){ _navPop=true; try{ go('home'); }finally{ _navPop=false; } } });
-function go(t){if(_lastTab===null)_lastTab=S.tab;if(!_navPop&&t!==_lastTab)navPush({tab:t});_lastTab=t;S.tab=t;var b=document.getElementById('nav').querySelectorAll('button');for(var i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].getAttribute('data-t')===t);if(t==="tuvan"&&S.step>4)S.step=1;window.scrollTo(0,0);draw();}
+function go(t){if(window.NT_PARTNER&&NT_ALLOW.indexOf(t)<0)t="tuvan";if(_lastTab===null)_lastTab=S.tab;if(!_navPop&&t!==_lastTab)navPush({tab:t});_lastTab=t;S.tab=t;var b=document.getElementById('nav').querySelectorAll('button');for(var i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].getAttribute('data-t')===t);if(t==="tuvan"&&S.step>4)S.step=1;window.scrollTo(0,0);draw();}
 var nbs=document.getElementById('nav').querySelectorAll('button');for(var i=0;i<nbs.length;i++)nbs[i].onclick=(function(el){return function(){var t=el.getAttribute('data-t');if(t==="tuvan")startTV();else go(t);};})(nbs[i]);
 /* ===== ĐĂNG NHẬP MÃ PG — chào mừng + đếm sai + tạm khóa (phong cách CineMo) ===== */
 var LF_KEY="nt_login_fails",LL_KEY="nt_login_lock",LR_KEY="nt_login_remember",MAXF=5,LOCKMIN=15,_lgTimer=null;
@@ -3804,7 +3835,7 @@ function doLogin(){
  var av=document.getElementById('hdav');if(av)av.title="PG "+v;
  if(typeof refreshNotifs==="function")refreshNotifs(); else if(typeof growthReminderCheck==="function")growthReminderCheck();
 }
-S.pg=getPG();fillIcons();buildDrawer();go('home');
+S.pg=window.NT_PARTNER?"":getPG();fillIcons();buildDrawer();go(window.NT_PARTNER?'tuvan':'home');
 /* Gán ảnh khởi động AN TOÀN: thiếu một phần tử thì ghi log + bỏ qua, KHÔNG được làm chết cả app. 13/10/2026: #scmc từng bị onerror gỡ lúc trang
    tải chậm (src rỗng bị coi là lỗi) -> getElementById trả null -> app chết lúc khởi động trên Zalo/iPhone. */
 function _setSrc(id,v){var e=document.getElementById(id);if(e)e.src=v;else if(window.console)console.warn('Thiếu phần tử ảnh khởi động: '+id);}
@@ -3830,7 +3861,7 @@ var _ll=document.getElementById('loginlogo');if(_ll)_ll.src=LOGO;
 }catch(e){} })();
 S.pg=getPG();
 if(window.__appUp)window.__appUp();
-setTimeout(function(){document.getElementById('splash').classList.add('hide');if(!S.pg){renderLogin();document.getElementById('login').style.display='flex';}},1900);
+setTimeout(function(){document.getElementById('splash').classList.add('hide');if(!S.pg&&!window.NT_PARTNER){renderLogin();document.getElementById('login').style.display='flex';}},1900);
 window.addEventListener('online',syncOrders);setInterval(syncOrders,30000);
 window.addEventListener('online',function(){growthFlush();});setInterval(growthFlush,30000);setTimeout(growthFlush,3000);
 /* 16/10: đẩy XP + gửi phiên tư vấn về máy chủ (Data Hub), tải bảng xếp hạng thật */
