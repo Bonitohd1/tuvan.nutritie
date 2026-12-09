@@ -9,6 +9,7 @@ Kiểm (Playwright, chromium + webkit, điện thoại 390px + máy tính 1366px
   - gọi THẲNG các đường gửi dữ liệu (phiên tư vấn, trợ lý AI, sendBeacon, XHR, /api cùng tên miền) -> 0 lời gọi tới máy chủ;
   - tải lại trang (mất ?mode=tuvan trên thanh địa chỉ) vẫn giữ chế độ; tab khác cùng máy (PG nội bộ) KHÔNG bị ảnh hưởng.
   KIỂM NGƯỢC trong cùng file: mở app thường -> cùng lời gọi đó PHẢI tới máy chủ (route đếm được), nút quản trị / AI có mặt.
+  10/12 chiều: ẩn chốt sale + tồn kho ở chế độ đối tác; nút Quay lại = lùi lịch sử về trang LMS (bỏ back= + danh sách tên miền).
 Dùng: python tests/test_che_do_doi_tac.py [thư-mục]   (bản trước 10/12 phải ĐỎ)"""
 import sys, os, shutil, tempfile, threading, functools, http.server, socketserver
 from playwright.sync_api import sync_playwright
@@ -47,6 +48,9 @@ def new_ctx(b, vw):
     def route(r):
         u = r.request.url
         if u.startswith(URL) and '/api/' not in u: return r.continue_()
+        if u.startswith('http://lms-thu.test/'):   # trang LMS giả (khác nguồn) có link mở app trong CÙNG TAB
+            return r.fulfill(status=200, content_type='text/html; charset=utf-8',
+                             body='<!doctype html><title>LMS</title><a id="mo" href="' + URL + '?mode=tuvan">Mo app Nutritie</a>')
         hits.append(u); return r.fulfill(status=200, content_type='application/json', body='{"ok":true}')
     ctx.route('**/*', route)
     return ctx, hits
@@ -98,7 +102,17 @@ with sync_playwright() as p:
             # nút Back của điện thoại / LMS: mục lịch sử trỏ tab ngoài phạm vi vẫn về Tư vấn
             pg.evaluate("history.pushState({tab:'admin'},'');history.pushState({tab:'qa'},'')"); pg.go_back(); pg.wait_for_timeout(300)
             check(T('popstate tới mục lịch sử "quản trị" -> về Tư vấn'), pg.evaluate("S.tab") == 'tuvan', pg.evaluate("S.tab"))
-            check(T('không có nút Quay lại khi chưa có địa chỉ LMS'), pg.evaluate("!window.NT_BACK&&!document.querySelector('.nt-back')"))
+            check(T('mở thẳng link (không từ trang khác) -> không có nút Quay lại'), pg.evaluate("!window.NT_BACK&&!document.querySelector('.nt-back')"))
+            # 10/12: ẩn tài liệu NỘI BỘ chốt sale (có cả SP dưới 24 tháng) + ô tồn kho tại quầy
+            check(T('màn kết quả: không nút "Hướng dẫn chốt sale"'), 'chốt sale' not in pg.evaluate("document.getElementById('view').innerText").lower())
+            for pid in pg.evaluate("PRODUCTS.map(function(x){return x.id})"):
+                pg.evaluate(f"openP('{pid}')"); pg.wait_for_timeout(150)
+                tx = pg.evaluate("document.getElementById('sheetin').innerText").lower()
+                check(T(f'thẻ {pid}: không chốt sale / tồn kho'), 'chốt sale' not in tx and 'tồn kho' not in tx, tx[:80])
+                pg.evaluate("closeP()")
+            pg.evaluate("go('docs')"); pg.wait_for_timeout(200)
+            check(T('Tài liệu: không nhóm "Kỹ năng chốt sale"'), 'chốt sale' not in pg.evaluate("document.getElementById('view').innerText").lower())
+            pg.evaluate("go('tuvan')")
             del hits[:]
             tried = pg.evaluate(PROBE)
             check(T('gọi thẳng 5 đường gửi dữ liệu -> 0 lời gọi ra máy chủ'), not hits and not tried, (hits, tried))
@@ -107,24 +121,26 @@ with sync_playwright() as p:
             pg.wait_for_function("document.getElementById('splash').classList.contains('hide')", timeout=30000); pg.wait_for_timeout(400)
             check(T('tải lại không còn ?mode trên địa chỉ -> vẫn chế độ đối tác (cùng tab)'), pg.evaluate("window.NT_PARTNER===true&&S.tab==='tuvan'"))
             check(T('không lỗi JS'), not errs, errs[:2])
-            # Nút "Quay lại hệ thống đào tạo": chỉ nhận https + nguồn trong danh sách cho phép (tab mới, giả lập danh sách có 1 nguồn)
-            pgb = ctx.new_page(); pgb.add_init_script("window.NT_BACK_ALLOW=['https://lms-thu.pages.dev']")
-            boot(pgb, URL + '?mode=tuvan&back=' + 'https%3A%2F%2Fevil.example%2Fx')
-            check(T('back= trang lạ -> bị bỏ qua'), pgb.evaluate("window.NT_BACK===''"), pgb.evaluate("window.NT_BACK"))
-            pgc = ctx.new_page(); pgc.add_init_script("window.NT_BACK_ALLOW=['https://lms-thu.pages.dev']")
-            boot(pgc, URL + '?mode=tuvan&back=' + 'http%3A%2F%2Flms-thu.pages.dev%2Fkhoa')
-            check(T('back= đúng tên miền nhưng http -> bị bỏ qua'), pgc.evaluate("window.NT_BACK===''"))
-            pgd = ctx.new_page(); pgd.add_init_script("window.NT_BACK_ALLOW=['https://lms-thu.pages.dev']")
-            boot(pgd, URL + '?mode=tuvan&back=' + 'https%3A%2F%2Flms-thu.pages.dev%2Fkhoa%2F3')
-            pgd.evaluate("buildDrawer()")
-            check(T('back= đúng danh sách -> menu có nút Quay lại đúng địa chỉ'),
-                  pgd.evaluate("(document.querySelector('.nt-back')||{}).href") == 'https://lms-thu.pages.dev/khoa/3', pgd.evaluate("(document.querySelector('.nt-back')||{}).href"))
-            for x in (pgb, pgc, pgd): x.close()
+            # Nút "Quay lại": mở app từ trang LMS (khác nguồn) TRONG CÙNG TAB -> có nút; bấm = về đúng trang LMS dù đã đi qua nhiều tab
+            pgb = ctx.new_page(); pgb.goto('http://lms-thu.test/khoa/3'); pgb.click('#mo')
+            pgb.wait_for_function("document.getElementById('splash')&&document.getElementById('splash').classList.contains('hide')", timeout=30000); pgb.wait_for_timeout(300)
+            pgb.evaluate("go('sp');go('qa');go('docs');openP(PRODUCTS[0].id)"); pgb.wait_for_timeout(200); pgb.evaluate("closeP();buildDrawer()"); pgb.wait_for_timeout(200)
+            bt = pgb.evaluate("(document.querySelector('.nt-back')||{}).innerText||''")
+            check(T('mở từ LMS cùng tab -> menu có nút "Quay lại lms-thu.test"'), 'lms-thu.test' in bt, bt)
+            pgb.evaluate("setTimeout(ntGoBack,0)"); pgb.wait_for_timeout(1500)
+            check(T('bấm Quay lại -> về ĐÚNG trang LMS đã mở app'), pgb.url == 'http://lms-thu.test/khoa/3', pgb.url)
+            pgc = ctx.new_page(); boot(pgc, URL + '?mode=tuvan&back=' + 'https%3A%2F%2Fevil.example%2Fx')
+            check(T('back= địa chỉ lạ không còn tác dụng (không nút dẫn ra trang lạ)'), pgc.evaluate("!window.NT_BACK&&!document.querySelector('.nt-back')"))
+            for x in (pgb, pgc): x.close()
             # KIỂM NGƯỢC: tab khác cùng máy, mở app thường
             pg2 = ctx.new_page(); pg2.add_init_script("localStorage.setItem('nt_pg', JSON.stringify('PG01'));")
             errs2 = boot(pg2, URL)
             check(T('tab PG nội bộ (không ?mode) KHÔNG bị chế độ đối tác'), pg2.evaluate("window.NT_PARTNER===false&&S.tab==='home'"), pg2.evaluate("[window.NT_PARTNER,S.tab]"))
             check(T('kiểm ngược: app thường có nút trợ lý AI + menu Quản trị'), pg2.evaluate(VIS, '.fab') == 1 and 'Quản trị' in pg2.evaluate("document.getElementById('drawernav').innerText"))
+            pg2.evaluate("openP('baby')"); pg2.wait_for_timeout(200)
+            t2 = pg2.evaluate("document.getElementById('sheetin').innerText").lower()
+            check(T('kiểm ngược: app thường VẪN có tồn kho + chốt sale (phép dò biết bắt)'), 'tồn kho' in t2 and 'chốt sale' in t2, t2[:80])
+            pg2.evaluate("closeP()")
             del hits[:]
             tried2 = pg2.evaluate(PROBE)
             check(T('kiểm ngược: app thường -> phép dò THẤY lời gọi ra máy chủ (phép dò biết bắt)'), len(hits) >= 3 and 'session' in tried2, (len(hits), tried2))
