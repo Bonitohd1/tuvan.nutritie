@@ -765,6 +765,31 @@
   .rw-pill{display:inline-flex;align-items:center;gap:4px;background:var(--gold);color:#fff;font-family:var(--fd);font-weight:800;font-size:12px;padding:5px 11px;border-radius:999px;cursor:pointer;box-shadow:0 3px 9px -3px rgba(184,134,11,.6);border:none}
   .rw-pill b{font-size:13px}
   .rw-pill:active{transform:scale(.95)}
+  /* Ví Xu + Trình khách ở Trang chủ — nâng cấp 10/12/2026 (anh Đức: "cần nâng cấp cho chuyên nghiệp hơn"):
+     đồng xu vẽ bằng SVG thay emoji mờ, nút nổi 3D, dòng "còn N Xu để đổi quà", Trình khách là thẻ sáng có ô biểu tượng. */
+  .rwx{position:relative;overflow:hidden;border-radius:22px;padding:18px 16px 16px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,#3A4AA8 0%,#26327E 45%,#141E4C 100%);box-shadow:0 5px 0 #0E1640,0 22px 30px -22px rgba(20,30,76,.9)}
+  .rwx::before{content:"";position:absolute;left:-30%;right:-10%;top:-75%;height:110%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0));pointer-events:none}
+  .rwx-top{position:relative;display:flex;align-items:center;gap:14px}
+  .rwx-coin{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FFF1B8 0%,#F5C84C 38%,#C9921A 100%);box-shadow:inset 0 -3px 0 rgba(120,80,0,.35),0 6px 14px -4px rgba(0,0,0,.45);color:#7A4E00;font:900 22px/1 var(--fd)}
+  .rwx-coin span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid rgba(122,78,0,.35)}
+  .rwx-lbl{font:600 12.5px/1.2 var(--fd);color:#C9D3FF}
+  .rwx-bal{font:900 32px/1.05 var(--fd);margin-top:3px;letter-spacing:-.01em}
+  .rwx-bal small{font-size:14px;font-weight:700;color:#C9D3FF;margin-left:2px}
+  .rwx-goal{position:relative;margin-top:12px}
+  .rwx-goal .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+  .rwx-goal .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F5C84C,#FFE38A)}
+  .rwx-goal .t{margin-top:6px;font-size:12px;color:#D9E0FF}
+  .rwx-btns{position:relative;display:flex;gap:10px;margin-top:14px}
+  .rwx-b{flex:1;min-height:46px;border:0;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px;font:800 14px/1 var(--fd);cursor:pointer}
+  .rwx-b.g1{background:linear-gradient(180deg,#FFD978,#E3A92A);color:#4A2E00;box-shadow:0 4px 0 #9A6A0E}
+  .rwx-b.g2{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 4px 0 rgba(0,0,0,.25)}
+  .rwx-b:active{transform:translateY(2px)}
+  .rwx-free{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#E01F26;color:#fff;font-size:11px;font-weight:800}
+  .pres-card{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 14px;border-radius:20px;background:#fff;cursor:pointer;box-shadow:0 4px 0 #DDE6F2,0 16px 26px -20px rgba(31,45,107,.45)}
+  .pres-ic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:26px;background:linear-gradient(160deg,#2B3A8F,#141E4C);box-shadow:0 4px 0 #0B1238}
+  .pres-t{font:800 16px/1.2 var(--fd);color:var(--navy)}
+  .pres-s{margin-top:3px;font-size:12.5px;line-height:1.4;color:#4A5578}
+  .pres-go{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#EEF3FB;color:var(--navy);font-size:20px}
   .rw-home{position:relative;overflow:hidden;border-radius:var(--r);padding:16px;color:#fff;background:linear-gradient(135deg,#26327E,#141E4C);box-shadow:var(--sh2)}
   .rw-home .rw-coins{position:absolute;right:-8px;top:-14px;font-size:82px;opacity:.13;transform:rotate(-12deg);pointer-events:none}
   .rw-home .rw-lbl{font-size:11px;opacity:.85;font-weight:700;letter-spacing:.04em;text-transform:uppercase;position:relative}
@@ -1952,7 +1977,7 @@ function renderHome(){
   +boBanner(true)
   +'<div class="card" style="padding:15px 13px"><div class="qgrid">'+qg+'</div></div>'
   +rwHomeCard()
-  +'<div class="card press" onclick="openPresent()" style="cursor:pointer;background:linear-gradient(135deg,var(--navy),var(--navy2));border:none;color:#fff;display:flex;align-items:center;gap:13px"><div style="width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;flex-shrink:0">'+ic('co_present')+'</div><div style="flex:1;min-width:0"><div style="font-family:var(--fd);font-weight:800;font-size:15.5px">Trình khách 🖥️</div><div style="font-size:12px;opacity:.9">Chế độ toàn màn hình — đưa điện thoại cho khách xem</div></div><span style="font-size:22px;opacity:.9;flex-shrink:0">'+ic('chevron_right')+'</span></div>'
+  +'<div class="pres-card press" role="button" tabindex="0" onclick="openPresent()"><div class="pres-ic">'+ic('co_present')+'</div><div style="flex:1;min-width:0"><div class="pres-t">Trình khách</div><div class="pres-s">Toàn màn hình, đưa điện thoại để khách tự xem</div></div><span class="pres-go">'+ic('chevron_right')+'</span></div>'
   +dailyCardHTML()+weeklyCardHTML()
   +(bn?'<div><div class="sec" style="margin-bottom:9px"><div class="sec-l"><div class="sec-ic" style="background:var(--sc-low);color:var(--red)">'+ic('sell')+'</div><div><h3>Ưu đãi đang chạy</h3><div class="sub">Chạm để xem chi tiết</div></div></div><span class="press" onclick="go(\'promo\')" style="font-size:12px;font-weight:700;color:var(--navy);cursor:pointer">Tất cả ›</span></div><div class="bnrail" id="bnrail">'+bn+'</div><div class="bndots" id="bndots">'+bndots+'</div></div>':'')
   +'<div class="card press" onclick="go(\'growth\')" style="display:flex;align-items:center;gap:12px;cursor:pointer;border-left:4px solid var(--sky)"><div class="sec-ic" style="width:46px;height:46px;font-size:25px;background:var(--sec-fx);color:var(--on-sec-fx);flex-shrink:0">'+ic('trending_up')+'</div><div style="flex:1;min-width:0"><div style="font-family:var(--fd);font-weight:700;font-size:15px">Biểu đồ tăng trưởng của bé</div><div style="font-size:12px;color:var(--on-var)">Lưu số đo theo thời gian · đối chiếu chuẩn WHO 0–19 tuổi</div></div><span style="color:var(--navy);font-size:22px;flex-shrink:0">'+ic('chevron_right')+'</span></div>'
@@ -3090,10 +3115,16 @@ function redeemReward(id){
 function rwMarkUsed(i){ var a=_redeemList(); if(!a[i]||a[i].status==='da_dung')return; if(!confirm('Đánh dấu "'+a[i].name+'" đã dùng/đã nhận?'))return; a[i].status='da_dung'; lsSet(REDEEM_KEY,a); toast('Đã cập nhật trạng thái.'); draw(); }
 
 function rwHomeCard(){ var b=xuBal(),free=_spinFreeLeft()>0;
- return '<div class="rw-home"><span class="rw-coins">🪙</span><div class="rw-lbl">Ví Xu thưởng</div><div class="rw-bal">'+b+' <small>Xu</small></div>'
-  +'<div class="rw-btns"><button class="rw-gbtn g1" onclick="openWheel()">'+ic('casino')+(free?'Quay MIỄN PHÍ':'Vòng quay')+'</button>'
-  +'<button class="rw-gbtn g2" onclick="go(\'rewards\')">'+ic('redeem')+'Kho đổi quà</button></div></div>';
+ /* Mốc gần nhất: quà rẻ nhất CHƯA đủ Xu; đủ hết thì báo đổi được */
+ var costs=(typeof NT_REWARDS!=='undefined'?NT_REWARDS:[]).map(function(r){return r.cost;}).filter(function(c){return c>0;}).sort(function(x,y){return x-y;});
+ var next=costs.filter(function(c){return c>b;})[0],goal='';
+ if(next){var pct=Math.max(4,Math.min(100,Math.round(b*100/next)));goal='<div class="rwx-goal"><div class="bar"><i style="width:'+pct+'%"></i></div><div class="t">Còn <b>'+(next-b)+' Xu</b> nữa là đổi được quà</div></div>';}
+ else if(costs.length){goal='<div class="rwx-goal"><div class="t">Bạn đã đủ Xu để đổi quà trong kho</div></div>';}
+ return '<div class="rwx"><div class="rwx-top"><div class="rwx-coin" aria-hidden="true"><span>X</span></div><div style="min-width:0"><div class="rwx-lbl">Ví Xu thưởng</div><div class="rwx-bal">'+b+'<small>Xu</small></div></div></div>'+goal
+  +'<div class="rwx-btns"><button class="rwx-b g1" onclick="openWheel()">'+ic('casino')+(free?'Quay miễn phí <span class="rwx-free">'+_spinFreeLeft()+'</span>':'Vòng quay')+'</button>'
+  +'<button class="rwx-b g2" onclick="go(\'rewards\')">'+ic('redeem')+'Kho đổi quà</button></div></div>';
 }
+
 function renderRewards(){ var b=xuBal(),free=_spinFreeLeft()>0;
  var cards=NT_REWARDS.map(function(r){ var can=b>=r.cost;
   return '<div class="rw-card"><div class="rw-emoji">'+r.emoji+'</div><div class="rw-n">'+esc(r.name)+'</div><div class="rw-d">'+esc(r.desc)+'</div>'
