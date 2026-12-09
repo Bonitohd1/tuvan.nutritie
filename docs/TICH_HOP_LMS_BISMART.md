@@ -88,3 +88,18 @@ theo BMI / Z-score WHO), `quiz` (đố vui), trợ lý AI.
 - CSP `frame-ancestors` danh sách cho phép.
 - Tài liệu tích hợp 1–2 trang gửi Bi'S MART (chỉ hợp đồng đường dẫn + cách ký + danh sách tham số; KHÔNG kèm đường máy chủ nội bộ).
 - Chỉ khi chọn B: API danh mục chỉ đọc + khoá đối tác + giới hạn tần suất + tài liệu OpenAPI.
+
+## 8. Bi'S MART trả lời (anh Đức chuyển 10/12/2026) — đối chiếu với 6 câu ở mục 6
+
+| Câu | Bi'S MART trả lời | Hệ quả / còn phải hỏi |
+|---|---|---|
+| Q1 LMS web hay app, iframe? | Webapp: DB + backend Supabase, giao diện + triển khai Cloudflare Pages, tên miền `*.pages.dev`; **không nhúng iframe** | Mở bằng LINK (tab mới / cùng tab) → không vướng Safari tách bộ nhớ. Bên mình chặn nhúng hoàn toàn (`frame-ancestors 'none'`). CẦN tên miền CHÍNH XÁC: `*.pages.dev` ai cũng đăng ký được → chỉ cho quay lại đúng 1 tên (và tên miền riêng nếu sau này có), không cho cả `*.pages.dev`. |
+| Q2 Định danh để làm gì? | "Định danh để đăng nhập tự động vào web của Nutritie" | Hiểu lầm nhẹ: app KHÔNG có tài khoản → không có gì để đăng nhập. Mã NV + mã shop qua link = vào thẳng chế độ tra cứu, chỉ dùng đếm lượt. Không cần SCORM / xAPI. |
+| Q3 Tra cứu gồm gì? | "Tra cứu các thông tin đang có trong app" | Chưa đủ: chốt danh sách tab (đề xuất Sản phẩm + Tài liệu; Tư vấn BMI chạy trên máy, không gửi phiên?). SP dưới 24 tháng (Baby A+, BioA+) có hiện cho chuỗi bán lẻ không → **anh Đức / Bên A quyết** (Iso không có Pháp chế). |
+| Q4 Quay lại + HMAC | "Chữ ký HMAC em cung cấp chủ yếu là 1 nút quay lại về web app của em" | Gộp 2 việc khác nhau: (a) địa chỉ quay lại — họ cung cấp; (b) chữ ký — LMS tạo MỖI LẦN mở link, bằng khoá bí mật 2 bên, PHẢI ký ở máy chủ (Supabase Edge Function), KHÔNG đặt khoá trong mã Cloudflare. Bên mình gửi mẫu mã ký. |
+| Q5 Trợ lý AI | "Chưa hiểu lắm" | Giải thích: khung chat hỏi đáp SP trong app, mỗi câu tốn phí AI của Isopharma. Đề xuất giai đoạn 1 TẮT. |
+| Q6 Số người | 200 nhân sự đang dùng app | Quy mô nhỏ, không lo tải. Còn hỏi: có cần báo cáo lượt dùng theo shop định kỳ không. |
+
+Trạng thái 10/12: CHƯA code dòng nào (đúng kế hoạch — chờ trả lời). Antigravity CHƯA trả lời mục 5–6 QA_FEEDBACK. Chưa chốt ai chịu chi phí
+(phát sinh ngoài hợp đồng). Việc phía mình ước lượng: chế độ `mode=tracuu` + nút quay lại theo danh sách cho phép + kiểm chữ ký trên hàm
+serverless + chặn nhúng + phép thử Playwright (chặn mọi lời gọi tới máy chủ thật) ≈ 1–1,5 ngày; tài liệu 1–2 trang gửi Bi'S MART.
