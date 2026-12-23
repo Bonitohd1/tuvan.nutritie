@@ -35,7 +35,7 @@ OVL = [
     ('Trợ lý', "openAsst()", "document.getElementById('asst').classList.contains('open')"),
     ('Trình khách', "openPresent()", "document.getElementById('present').classList.contains('open')"),
     ('Hướng dẫn', "openGuide()", "document.getElementById('guide').classList.contains('open')"),
-    ('Vòng quay', "openWheel()", "document.getElementById('wheel').classList.contains('open')"),
+    # 'Vòng quay' bỏ khỏi danh sách 23/12/2026: đang tạm ẩn (RW_ON=false). Bật lại thì thêm dòng openWheel() ở đây.
     ('menu', "document.getElementById('dtog').checked=true;document.getElementById('dtog').dispatchEvent(new Event('change'))", "document.getElementById('dtog').checked"),
 ]
 

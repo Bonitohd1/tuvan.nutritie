@@ -71,7 +71,8 @@ with sync_playwright() as p:
         # leaderboard offline -> demo
         pg.evaluate("S.tab='rank';draw()"); pg.wait_for_timeout(150)
         lb = pg.evaluate("document.getElementById('view').innerText")
-        check(T('leaderboard offline -> hiện bảng + ghi "mô phỏng"'), 'Xếp hạng' in lb and 'mô phỏng' in lb, lb[:0])
+        # 22/12/2026: bảng 8 đồng nghiệp BỊA đã gỡ — chưa có số máy chủ thì nói rõ, chỉ hiện điểm của chính mình
+        check(T('leaderboard chưa tải được -> nói rõ, không bày đồng nghiệp bịa'), 'Xếp hạng' in lb and 'mô phỏng' not in lb and 'Nguyễn Thị Hương' not in lb and 'toàn đội' in lb, lb[-300:])
 
         errs[:] = [e for e in errs if 'Response served by service worker' not in e]
         check(T('không lỗi JS (gate localhost chặn gọi máy chủ)'), not errs, errs)

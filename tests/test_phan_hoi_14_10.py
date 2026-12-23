@@ -12,6 +12,9 @@ Dùng: python tests/test_phan_hoi_14_10.py [thư-mục]   (chạy trên bản c�
 import sys, os, re, shutil, tempfile, threading, functools, http.server, socketserver
 from playwright.sync_api import sync_playwright
 
+# 22/12/2026: app không còn tự bày số tồn bịa -> phép thử tự đặt số tồn giả của nó
+STK = '''localStorage.setItem('nt_stock',JSON.stringify({at:Date.now(),items:{"baby": {"Lon 800g": 24, "Lon 400g": 12, "Thùng 12 lon x 800g": 3, "Thùng 24 lon x 400g": 1}, "bio": {"Lon 800g": 18, "Lon 400g": 9, "Thùng 12 lon x 800g": 2, "Thùng 24 lon x 400g": 0}, "pedia": {"Lon 800g": 30, "Lon 400g": 14, "Thùng 12 lon x 800g": 4, "Thùng 24 lon x 400g": 2}, "growiq": {"Lon 800g": 12, "Thùng 12 lon x 800g": 2}, "colostrum": {"Lốc 110ml": 40, "Lốc 180ml": 28, "Thùng 110ml x 48 hộp": 2, "Thùng 180ml x 48 hộp": 1}, "canxipro": {"Lon 800g": 9, "Thùng 12 lon x 800g": 1}, "mama": {"Lon 800g": 15, "Lon 400g": 8, "Thùng 12 lon x 800g": 2, "Thùng 24 lon x 400g": 1}, "glupro": {"Lon 800g": 16, "Lon 400g": 10, "Thùng 12 lon x 800g": 2, "Thùng 24 lon x 400g": 1}}}))'''
+
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 d = tempfile.mkdtemp()
 for it in os.listdir(SRC):
@@ -159,7 +162,7 @@ with sync_playwright() as p:
         check(T('bé 2 tuổi bình thường + tiêu hóa kém: BioA+ + kèm Colostrum pha sẵn — #B 05/11'), r['ids'] == ['bio', 'colostrum'], r['ids'])
 
         # ---- tồn kho theo TỪNG quy cách (khách 19/9: link tồn kho real từng tab)
-        pg.evaluate("localStorage.removeItem('nt_stock')")
+        pg.evaluate(STK)
         sk = pg.evaluate("[stockLevel('pedia','Lon 800g'),stockLevel('pedia','Lon 400g'),stockLevel('pedia','Thùng 12 lon x 800g'),stockLevel('pedia')]")
         check(T('tồn kho tách theo quy cách: Pedia Lon800/Lon400/Thùng khác nhau, tổng = cộng dồn'), sk[0]!=sk[1] and sk[0]==30 and sk[1]==14 and sk[3]==sk[0]+sk[1]+sk[2]+pg.evaluate("stockLevel('pedia','Thùng 24 lon x 400g')"), sk)
         pg.evaluate("openP('pedia')"); pg.wait_for_timeout(400)
@@ -182,7 +185,7 @@ with sync_playwright() as p:
         has400 = lambda i: any('400g' in x for x in pk[i])
         check(T('#F: Baby/Pedia/Mama/Bio có quy cách 400g'), all(has400(i) for i in ['baby', 'pedia', 'mama', 'bio']), {k: pk[k] for k in ['baby', 'pedia', 'mama', 'bio']})
         check(T('#F: Grow IQ/Canxi Pro/Glupro CHỈ 800g (không 400g)'), not any(has400(i) for i in ['growiq', 'canxipro', 'glupro']), {k: pk[k] for k in ['growiq', 'canxipro', 'glupro']})
-        pg.evaluate("localStorage.removeItem('nt_stock')")
+        pg.evaluate(STK)
 
         # ---- số liệu pha theo NHÃN (bảng thành phần): Pedia 205ml/247kcal, Grow IQ 230ml
         us = pg.evaluate("Object.fromEntries(PRODUCTS.map(p=>[p.id,p.usage||'']))")

@@ -11,6 +11,9 @@ Dùng: python tests/test_ra_soat_14_10.py [thư-mục]   (bản cũ phải ĐỎ
 import sys, os, shutil, tempfile, threading, functools, http.server, socketserver
 from playwright.sync_api import sync_playwright
 
+# 22/12/2026: app không còn tự bày số tồn bịa -> phép thử tự đặt số tồn giả của nó
+STK = '''localStorage.setItem('nt_stock',JSON.stringify({at:Date.now(),items:{"baby": {"Lon 800g": 24, "Lon 400g": 12, "Thùng 12 lon x 800g": 3, "Thùng 24 lon x 400g": 1}, "bio": {"Lon 800g": 18, "Lon 400g": 9, "Thùng 12 lon x 800g": 2, "Thùng 24 lon x 400g": 0}, "pedia": {"Lon 800g": 30, "Lon 400g": 14, "Thùng 12 lon x 800g": 4, "Thùng 24 lon x 400g": 2}, "growiq": {"Lon 800g": 12, "Thùng 12 lon x 800g": 2}, "colostrum": {"Lốc 110ml": 40, "Lốc 180ml": 28, "Thùng 110ml x 48 hộp": 2, "Thùng 180ml x 48 hộp": 1}, "canxipro": {"Lon 800g": 9, "Thùng 12 lon x 800g": 1}, "mama": {"Lon 800g": 15, "Lon 400g": 8, "Thùng 12 lon x 800g": 2, "Thùng 24 lon x 400g": 1}, "glupro": {"Lon 800g": 16, "Lon 400g": 10, "Thùng 12 lon x 800g": 2, "Thùng 24 lon x 400g": 1}}}))'''
+
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 d = tempfile.mkdtemp()
 for it in os.listdir(SRC):
@@ -55,19 +58,19 @@ with sync_playwright() as p:
         pr = pg.evaluate("[unitPrice('pedia','Lon 800g'),unitPrice('pedia','Thùng 12 lon x 800g'),unitPrice('colostrum','Lốc 110ml'),unitPrice('colostrum','Thùng 110ml x 48 hộp')]")
         check(T('B2: giá Thùng = SL × giá đơn vị cùng dung tích (Pedia thùng = 12 × lon 800g), KHÔNG bằng giá 1 lon'), pr[1] == pr[0] * 12 and pr[1] != pr[0] and pr[3] == pr[2] * 48, pr)
         # B3 đếm tồn per-pack
-        pg.evaluate("localStorage.removeItem('nt_stock')")
+        pg.evaluate(STK)
         okcount = pg.evaluate("""(()=>{try{var out=0,low=0;PRODUCTS.forEach(function(p){packs(p.id).forEach(function(pk){var q=stockLevel(p.id,pk);if(q==null)return;if(q<=0)out++;else if(q<=5)low++;});});return {ok:true,out:out,low:low};}catch(e){return {ok:false,e:String(e)}}})()""")
         check(T('B3: đếm tồn theo stockLevel tổng per-pack chạy được (không còn so object<=số)'), okcount['ok'] and okcount['low'] >= 1, okcount)
         # B4 tồn SỐ phẳng (server/bản cũ) -> packStock gán vào quy cách đầu, quy cách khác = chưa thiết lập
         kept = pg.evaluate("""(()=>{localStorage.setItem('nt_stock',JSON.stringify({items:{pedia:99},at:Date.now()}));
           return {lon800:stockLevel('pedia','Lon 800g'),lon400:stockLevel('pedia','Lon 400g'),total:stockLevel('pedia')};})()""")
         check(T('B4: tồn là SỐ phẳng -> gán vào quy cách đầu (Lon 800g=99), quy cách khác = null; tổng = 99'), kept['lon800'] == 99 and kept['lon400'] is None and kept['total'] == 99, kept)
-        pg.evaluate("localStorage.removeItem('nt_stock')")
+        pg.evaluate(STK)
         # B1 chốt đơn chặn vượt tồn
-        blocked = pg.evaluate("""(()=>{localStorage.removeItem('nt_stock');var pk='Thùng 24 lon x 400g';var lv=stockLevel('bio',pk);
+        blocked = pg.evaluate(STK + """;(()=>{var pk='Thùng 24 lon x 400g';var lv=stockLevel('bio',pk);
           S.cart={bio:(lv||0)+5};S.orderVar={bio:pk};S.orderPhone='0912345678';S.orderName='T';var n0=orders().length;chotDon();return {made:orders().length-n0,lv:lv};})()""")
         check(T('B1: đặt vượt tồn quy cách -> KHÔNG tạo đơn (chặn + báo)'), blocked['made'] == 0, blocked)
-        pg.evaluate("localStorage.removeItem('nt_stock')")
+        pg.evaluate(STK)
 
         # A2 gender gate
         pg.evaluate("startTV();S.tab='tuvan';S.user.obj='tre_0_12';S.user.dob='';S.user.consent=false;S.m={};go('tuvan');draw();next1()")

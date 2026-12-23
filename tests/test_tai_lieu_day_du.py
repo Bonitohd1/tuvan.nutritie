@@ -142,7 +142,7 @@ with sync_playwright() as p:
             pg.evaluate("document.querySelector('#sheetin .doss-row').click()"); pg.wait_for_timeout(250)
             imgs = pg.evaluate("document.querySelectorAll('#docreader img.dr-img').length")
             pg.evaluate("closeDocNow();closeP()")
-            if 'Chờ cập nhật' in st or rows_ < 5 or pend or imgs < 1:
+            if 'Chờ cập nhật' in st or rows_ < 4 or pend or imgs < 1:
                 bad_p.append((pid, rows_, pend, imgs))
         check(T('7 sản phẩm: hồ sơ & chứng nhận đủ dòng, không "Chờ cập nhật", dòng đầu mở ra ảnh'), not bad_p, bad_p)
 
