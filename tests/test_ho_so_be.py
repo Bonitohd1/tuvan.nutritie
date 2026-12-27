@@ -53,7 +53,8 @@ with sync_playwright() as p:
               'theo dõi biểu đồ tăng trưởng' in txt and 'đánh giá hiệu quả của tình trạng dinh dưỡng' in txt, txt[:400])
         check(T('câu đồng ý có thêm mục đích "chăm sóc và nhắc lịch cân đo" (khách chốt 10/10)'), 'chăm sóc và nhắc lịch cân đo' in txt)
         check(T('câu đồng ý KHÔNG hứa "ưu đãi / khuyến mại" (NĐ 100 với sữa trẻ nhỏ)'), 'ưu đãi' not in txt.split('Anh/chị đồng ý')[0][-420:] and 'khuyến mại' not in txt.split('Anh/chị đồng ý')[0][-420:])
-        check(T('mã câu đồng ý nt-v4-2026-10-10'), pg.evaluate("CONSENT_V") == 'nt-v4-2026-10-10')
+        check(T('câu đồng ý nói rõ nhân viên gọi lại tư vấn (anh Đức chốt 27/12)'), 'nhân viên Nutritie gọi lại tư vấn' in txt)
+        check(T('mã câu đồng ý nt-v5-2026-12-27'), pg.evaluate("CONSENT_V") == 'nt-v5-2026-12-27')
         check(T('chưa chọn đồng ý: ô SĐT chưa hiện'), not pg.evaluate("!!document.getElementById('bf_phone')"))
 
         def fill_baby(name, dob, gender='Trai'):
@@ -76,7 +77,7 @@ with sync_playwright() as p:
         pg.fill('#bf_phone', '0912 345 678'); save()
         bb = pg.evaluate("babies()")
         check(T('SĐT đúng: lưu bé kèm SĐT chuẩn hoá + mã câu đồng ý + giờ đồng ý'),
-              len(bb) == 1 and bb[0].get('phone') == '0912345678' and bb[0].get('cv') == 'nt-v4-2026-10-10' and bb[0].get('ca'), bb)
+              len(bb) == 1 and bb[0].get('phone') == '0912345678' and bb[0].get('cv') == 'nt-v5-2026-12-27' and bb[0].get('ca'), bb)
         # bé thứ 2 cùng SĐT
         pg.evaluate("S.growth.addingBaby=true;S.bf={};draw()"); fill_baby('Na', '2024-02-20', 'Gái')
         pg.click('.chip:text-is("Khách đồng ý")'); pg.fill('#bf_phone', '0912345678'); save()
