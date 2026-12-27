@@ -1722,7 +1722,7 @@ function sendOrder(o){
  var _ib=(typeof integBase==="function")?integBase():"";           /* đầu chờ tích hợp (đa nền tảng) do Quản trị cấu hình */
  var url=_ib?(_ib+NT_DEF.order):SYNC_URL;                           /* bật tích hợp → baseUrl+/api/orders của KHO NGOÀI; ngược lại SYNC_URL (api.wintop.vn). /api/orders của chính app ĐÃ TẮT 21/11 (410) */
  if(!url){ /* MÔ PHỎNG */ return Promise.resolve({ok:true,ref:"SIM-"+o.id}); }
- var payload={localId:o.id,pg:o.pg,phone:o.phone,note:o.note,ctkm:o.ctkm,at:o.at,
+ var payload={localId:o.id,pg:o.pg,phone:o.phone,name:o.name||"",addr:o.addr||"",note:o.note,ctkm:o.ctkm,at:o.at,
    items:o.items.map(function(it){return {sku:it.sku,qty:it.qty,pack:it.pack};})};
  var _h=(typeof ntHeaders==="function")?ntHeaders():{"Content-Type":"application/json"};
  var _tk=(typeof nppToken==="function")?nppToken():"";
@@ -1781,7 +1781,7 @@ function sendTvSession(){ if(!S.user||!S.user.obj||S._sessSent)return; S._sessSe
    var rec; try{ rec=recommend(); }catch(e){ rec=null; }
    var names=((rec&&rec.ids)||[]).map(function(id){var p=P(id);return p?p.name:id;}).join(", ");
    var o={ clientId:(S._sessId||("s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6))),
-     pg:S.pg||"", buyerName:(S.user.name||""), phone:(S.user.consent===true?kidPhone(S.user.phone):""),
+     pg:S.pg||"", buyerName:(S.user.consent===true?(S.user.name||""):""), phone:(S.user.consent===true?kidPhone(S.user.phone):""),
      objective:S.user.obj, recommended:names,
      payload:{obj:S.user.obj,gender:S.user.gender,cls:(S.cls&&S.cls.label)||"",needs:S.needs||[],m:S.m||{},at:Date.now()} };
    var q=lsGet(NT_SQ_KEY,[]); q.push(o); if(q.length>80)q=q.slice(-80); lsSet(NT_SQ_KEY,q); flushNtSess();
@@ -2124,7 +2124,9 @@ function consultGrowthCard(){if(!kidChild())return "";
  if(!synth)h+=growthAssess(b,ms)+growthSyncBlock(b)
   +'<button class="btn btnO" onclick="S.growth.baby=\''+b.id+'\';go(\'growth\')">'+ic('trending_up')+'Xem đầy đủ lịch sử đo của bé</button>';
  return h;}
-function startTV(){clearSess();S.step=1;S._cMarked=false;S._gSaved=false;S._gBabyId="";S._sessId="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S._sessSent=false;S.user={obj:"",gender:"",senior:false,postpartum:false,preterm:"",hist:[],cur:"",name:"",dob:"",consent:null,phone:""};S.m={};S.cls=null;S.needs=[];go('tuvan');}
+function startTV(){clearSess();S.step=1;S._cMarked=false;S._gSaved=false;S._gBabyId="";S._sessId="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S._sessSent=false;S.user={obj:"",gender:"",senior:false,postpartum:false,preterm:"",hist:[],cur:"",name:"",dob:"",consent:null,phone:""};S.m={};S.cls=null;S.needs=[];donMoi();go('tuvan');}
+/* Khách mới = đơn mới. TỪNG SAI (27/12/2026): khách trước lên đơn rồi bỏ dở -> đơn khách sau mang tên + SĐT khách trước, giỏ cộng dồn. */
+function donMoi(){S.cart={};S.orderVar={};S.orderNote="";S.orderCtkm="";S.orderPhone="";S.orderName="";S.orderAddr="";S.orderDisc="";S._ordSrc="";}
 function renderTV(){return progHead()+(S.step===1?tvStep1():S.step===2?tvStep2():S.step===3?tvStep3():tvStep4());}
 function progHead(){var seg='';for(var i=1;i<=4;i++)seg+='<div class="'+(S.step>i?'on':S.step===i?'cur':'')+'"></div>';
  var SICS=["person","straighten","checklist","check_circle"];
@@ -2445,7 +2447,8 @@ function renderQA(){return '<div class="card faq-intro"><div class="sec-l"><div 
 function cartCount(){var n=0;for(var k in S.cart)n+=S.cart[k];return n;}
 function cartAdd(sku,delta){if(!S.cart[sku])S.cart[sku]=0;S.cart[sku]+=delta;if(S.cart[sku]<=0)delete S.cart[sku];if(S.tab==="makeorder")draw();}
 function setVar(sku,v){S.orderVar[sku]=v;if(S.tab==="makeorder")draw();}
-function orderFromRec(ids){ids.forEach(function(id){if(P(id))S.cart[id]=(S.cart[id]||0)+1;});if(typeof closeP==="function")closeP();toast("Đã thêm SP gợi ý — chọn số lượng rồi chốt đơn.");go('makeorder');}
+/* Bấm lại không cộng dồn. Khách đồng ý lưu thì mang SĐT (và tên khách người lớn; với bé, ô tên là TÊN BÉ nên không dùng làm tên người mua). */
+function orderFromRec(ids){ids.forEach(function(id){if(P(id)&&!S.cart[id])S.cart[id]=1;});var _u=S.user||{},_ph=_u.consent===true?kidPhone(_u.phone):"";if(_ph&&_ph!==S._ordSrc){S.orderPhone=_ph;S.orderName=kidChild()?"":(_u.name||"");S._ordSrc=_ph;}if(typeof closeP==="function")closeP();toast("Đã thêm SP gợi ý — chọn số lượng rồi chốt đơn.");go('makeorder');}
 function moPhoneCheck(){var e=document.getElementById('mo_phone_err');if(!e)return;var ok=/^0\d{9}$/.test(S.orderPhone);e.style.display=(S.orderPhone&&!ok)?'block':'none';}
 function renderMakeOrder(){
  var keys=Object.keys(S.cart);
@@ -2480,12 +2483,13 @@ function chotDon(){
  try{dailyMark('order');weeklyBump('order');}catch(e){}
  try{xuAdd(10,'Chốt đơn');}catch(e){}
  its.forEach(function(it){ stockDec(it.sku,it.qty,it.pack); });
- S.cart={};S.orderVar={};S.orderNote="";S.orderCtkm="";S.orderPhone="";S.orderName="";S.orderAddr="";S.orderDisc="";
+ donMoi();S._chotLuc=Date.now();
  toast("Đã tạo đơn "+o.id+". Mời khách ra quầy hoàn tất.");
  celebrateOrder();go('orders');syncOrders();
 }
 function reSend(id){var a=orders();for(var i=0;i<a.length;i++)if(a[i].id===id&&(a[i].status==="loi_gui"||a[i].status==="cho_gui")){a[i].status="cho_gui";a[i].tries=0;}saveOrders(a);toast("Đang gửi lại…");syncOrders();draw();}
-function markDone(id){var a=orders();for(var i=0;i<a.length;i++)if(a[i].id===id)a[i].status="hoan_tat";saveOrders(a);toast("Đã đánh dấu Hoàn tất.");draw();}
+/* Bấm đúp "Chốt đơn": cú thứ hai rơi trúng nút Hoàn tất của đơn KHÁCH KHÁC vừa hiện ra dưới ngón tay -> bỏ qua 1,2 giây đầu. */
+function markDone(id){if(Date.now()-(S._chotLuc||0)<1200)return;var a=orders();for(var i=0;i<a.length;i++)if(a[i].id===id)a[i].status="hoan_tat";saveOrders(a);toast("Đã đánh dấu Hoàn tất.");draw();}
 function renderOrders(){var a=orders().slice().reverse();
  if(!a.length)return '<div class="sec" style="margin-bottom:12px"><div class="sec-l"><div class="sec-ic">'+ic('receipt_long')+'</div><h3>Đơn của tôi</h3></div></div><div class="card ord-empty" style="text-align:center;padding:28px 18px"><div class="ei">'+ic('receipt_long')+'</div><div style="font-family:var(--fd);font-weight:700;font-size:15px">Chưa có đơn nào</div><div style="font-size:12.5px;color:var(--on-var);margin-top:5px;line-height:1.6">Lên đơn cho khách từ tab Lên đơn hoặc màn Kết quả tư vấn — đơn sẽ tự hiện ở đây.</div><button class="btn btnP press" style="margin-top:16px" onclick="go(\'makeorder\')">'+ic('add_shopping_cart')+'Tạo đơn mới</button></div>';
  var nDone=0;for(var oi=0;oi<a.length;oi++)if(a[oi].status==="hoan_tat")nDone++;
