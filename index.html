@@ -1681,10 +1681,10 @@ function saveOrders(a){return lsSet(OQ_KEY,a);}
 function pendingOrders(){return orders().filter(function(o){return o.status==="cho_gui"||o.status==="loi_gui";});}
 /* Lưu nháp phiên tư vấn dở */
 var SESS_KEY="nt_session";
-function saveSess(){if(S.user&&S.user.obj){var u=S.user;if(u.consent!==true&&u.phone){u=JSON.parse(JSON.stringify(u));u.phone="";}lsSet(SESS_KEY,{step:S.step,user:u,m:S.m,needs:S.needs,cls:S.cls});}}
+function saveSess(){if(S.user&&S.user.obj){var u=S.user;if(u.consent!==true&&u.phone){u=JSON.parse(JSON.stringify(u));u.phone="";}lsSet(SESS_KEY,{step:S.step,user:u,m:S.m,needs:S.needs,cls:S.cls,sid:S._sessId||""});}}
 function getSess(){return lsGet(SESS_KEY,null);}
 function clearSess(){try{localStorage.removeItem(SESS_KEY);}catch(e){}}
-function resumeSess(){var s=getSess();if(!s)return;S.user=s.user;S.m=s.m||{};S.needs=s.needs||[];S.cls=s.cls||null;S.step=s.step||1;go('tuvan');}
+function resumeSess(){var s=getSess();if(!s)return;S._sessId=s.sid||"";S._sessSent="";S.user=s.user;S.m=s.m||{};S.needs=s.needs||[];S.cls=s.cls||null;S.step=s.step||1;go('tuvan');}
 function dropSess(){clearSess();draw();}
 /* Đăng xuất / đổi ca */
 function doLogout(){document.getElementById('dtog').checked=false;setPG("");S.pg="";buildDrawer();if(typeof renderLogin==="function")renderLogin();document.getElementById('login').style.display='flex';}
@@ -1730,7 +1730,7 @@ function sendOrder(o){
  return fetch(url,{method:"POST",headers:_h,body:JSON.stringify(payload)})
    .then(function(r){
      if(!r.ok)return {ok:false,st:r.status,err:ntErrText(r.status)};
-     return r.json().then(function(d){return {ok:true,ref:(d&&(d.kiotvietId||d.ref))||null};},function(){return {ok:false,err:"Máy chủ trả dữ liệu không hợp lệ"};});
+     return r.json().then(function(d){return {ok:true,ref:(d&&(d.kiotvietId||d.ref))||null,maSai:!!(d&&d.npp_sai)};},function(){return {ok:false,err:"Máy chủ trả dữ liệu không hợp lệ"};});
    })
    .catch(function(){return {ok:false,st:0,err:ntErrText(0)};});
 }
@@ -1747,7 +1747,7 @@ function syncOrders(){
  var done=0;
  targets.forEach(function(o){
    sendOrder(o).then(function(res){
-     if(res&&res.ok){o.status="cho_xac_nhan";o.err="";if(res.ref)o.ref=res.ref;return;}
+     if(res&&res.ok){o.status="cho_xac_nhan";o.err="";o.maSai=!!res.maSai;if(res.ref)o.ref=res.ref;return;}
      o.err=(res&&res.err)||ntErrText(0);
      if(res&&ntRefused(res.st)){ o.tries=(o.tries||0)+1; if(o.tries>=MAX_TRIES)o.status="loi_gui"; }
    },function(e){ o.err=ntErrText(0); if(window.console)console.warn("Gửi đơn lỗi: "+e); })
@@ -1777,22 +1777,33 @@ function fetchNtLb(){ if(!_ntOnline())return; try{
    .catch(function(e){ var was=_ntLbErr; _ntLbErr=ntErrText(typeof e==="number"?e:0); if(S.tab==="rank"&&was!==_ntLbErr)draw(); }); }catch(e){ if(window.console)console.warn("Bảng xếp hạng: "+e); } }
 /* Phiên tư vấn -> Data Hub: gom số liệu tư vấn về máy chủ. SĐT chỉ gửi khi khách ĐỒNG Ý (NĐ100). Hàng đợi offline tự gửi lại. */
 var NT_SQ_KEY="nt_sess_queue_v1",_ntSFlushing=false;
-function sendTvSession(){ if(!S.user||!S.user.obj||S._sessSent)return; S._sessSent=true; try{
+/* Vẽ lại màn kết quả thì KHÔNG gửi lại; quay lại sửa số đo / nhu cầu thì gửi bản mới CÙNG mã phiên, rev lớn hơn (máy chủ đè bản cũ).
+   TỪNG SAI (tới 27/12/2026): mỗi phiên gửi đúng 1 lần -> cân nhầm rồi sửa lại, hệ thống và Sale vẫn giữ số sai. */
+function sendTvSession(){ if(!S.user||!S.user.obj)return; try{
    var rec; try{ rec=recommend(); }catch(e){ rec=null; }
    var names=((rec&&rec.ids)||[]).map(function(id){var p=P(id);return p?p.name:id;}).join(", ");
-   var o={ clientId:(S._sessId||("s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6))),
+   if(!S._sessId)S._sessId="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+   var dy=S.user.consent===true, tuoi=!kidChild()?null:(kidDobOK()?kidAgeMo():(S.user.obj==="tre_0_12"?num("months"):(num("age")==null?null:num("age")*12)));
+   var o={ clientId:S._sessId,
      pg:S.pg||"", buyerName:(S.user.consent===true?(S.user.name||""):""), phone:(S.user.consent===true?kidPhone(S.user.phone):""),
      objective:S.user.obj, recommended:names,
-     payload:{app:"nutritie",consentV:CONSENT_V,goi:S.user.consent===true, /* đồng ý câu có "gọi lại tư vấn" -> máy chủ chuyển Sale công ty gọi */
-       thang:(kidChild()&&S.user.dob&&kidDobOK())?kidAgeMo():null, obj:S.user.obj,gender:S.user.gender,cls:(S.cls&&S.cls.label)||"",needs:S.needs||[],m:S.m||{},at:Date.now()} };
-   var q=lsGet(NT_SQ_KEY,[]); q.push(o); if(q.length>80)q=q.slice(-80); lsSet(NT_SQ_KEY,q); flushNtSess();
- }catch(e){} }
+     payload:{app:"nutritie",consentV:CONSENT_V,goi:dy, /* đồng ý câu có "gọi lại tư vấn" -> máy chủ chuyển Sale công ty gọi */
+       thang:tuoi, obj:S.user.obj,gender:S.user.gender,cls:(S.cls&&S.cls.label)||"",needs:S.needs||[],m:S.m||{}} };
+   var ky=JSON.stringify(o); if(S._sessSent===ky)return; S._sessSent=ky;
+   o.payload.at=o.payload.rev=Date.now();
+   var q=lsGet(NT_SQ_KEY,[]).filter(function(x){return x.clientId!==o.clientId;}); q.push(o);
+   if(q.length>80){ if(window.console)console.warn("Hàng chờ phiên tư vấn đầy, bỏ "+(q.length-80)+" phiên cũ nhất"); q=q.slice(-80); }
+   lsSet(NT_SQ_KEY,q); flushNtSess();
+ }catch(e){ if(window.console)console.error("Không ghi được phiên tư vấn: "+e); } }
+/* Số phiên còn kẹt trên máy — hiện ở màn Đơn hàng để PG biết, đừng để im. */
+var _ntSErr="";
+function sessCho(){ var n=lsGet(NT_SQ_KEY,[]).length; return (n&&_ntSErr)?'<div class="ord-err" style="margin-bottom:12px"><span class="ci">'+ic('schedule')+'</span><span>'+n+' phiên tư vấn chưa về hệ thống: '+esc(_ntSErr)+'. Vẫn giữ trên máy, app tự gửi lại.</span></div>':''; }
 /* Gửi xong thì gỡ ĐÚNG những phiên đã gửi khỏi bản MỚI NHẤT của hàng đợi. TỪNG SAI: ghi đè bằng danh sách chụp lúc bắt đầu -> phiên
    tư vấn vừa xong trong lúc đang gửi biến mất, chưa hề về máy chủ. */
 function flushNtSess(){ if(_ntSFlushing||!_ntOnline())return; var q=lsGet(NT_SQ_KEY,[]); if(!q.length)return; _ntSFlushing=true;
- var sent={},done=0;
- q.forEach(function(o){ _ntPost("/nutritie-session",o).then(function(r){ if(r&&r.ok)sent[o.clientId]=1; },function(e){ if(window.console)console.warn("Gửi phiên tư vấn lỗi: "+e); })
-   .then(function(){ if(++done===q.length){ lsSet(NT_SQ_KEY,lsGet(NT_SQ_KEY,[]).filter(function(x){return !sent[x.clientId];})); _ntSFlushing=false; } }); }); }
+ var sent={},done=0,loi="",khoa=function(x){return x.clientId+"|"+((x.payload&&x.payload.rev)||0);};   /* theo mã + bản: sửa số đo trong lúc đang gửi bản cũ thì bản mới phải còn */
+ q.forEach(function(o){ _ntPost("/nutritie-session",o).then(function(r){ if(r&&r.ok)sent[khoa(o)]=1; else loi=ntErrText(r?r.status:0); },function(e){ loi=ntErrText(0); if(window.console)console.warn("Gửi phiên tư vấn lỗi: "+e); })
+   .then(function(){ if(++done===q.length){ lsSet(NT_SQ_KEY,lsGet(NT_SQ_KEY,[]).filter(function(x){return !sent[khoa(x)];})); _ntSErr=loi; _ntSFlushing=false; } }); }); }
 
 /* ENGINE */
 function interp(t,x){var ks=Object.keys(t).map(Number).sort(function(a,b){return a-b;});if(x<=ks[0])return t[ks[0]];if(x>=ks[ks.length-1])return t[ks[ks.length-1]];for(var i=0;i<ks.length-1;i++){if(x>=ks[i]&&x<=ks[i+1]){var r=(x-ks[i])/(ks[i+1]-ks[i]);return t[ks[i]]+r*(t[ks[i+1]]-t[ks[i]]);}}return t[ks[0]];}
@@ -2054,11 +2065,11 @@ function kidBlock(){var u=S.user,ok=kidDobOK();
  var h='<label>Tên bé (không bắt buộc)</label><input value="'+esc(u.name||"")+'" oninput="S.user.name=this.value" placeholder="VD: Bé Bo">'
   +'<label>Ngày sinh của bé</label><input type="date" value="'+esc(u.dob||"")+'" max="'+nowISO()+'" oninput="S.user.dob=this.value" onblur="setKidDob(this.value)">'
   +'<div style="font-size:12px;line-height:1.5;margin:8px 0 10px;color:var(--on-var)">'+kidDobLine()+'</div>';/* 07/11: margin-top duong cho dong "Tuoi cua be" khong dinh sat o ngay sinh (truoc -2px bi de) */
- if(ok)h+='<div class="nt-consent" style="margin-top:6px;padding:11px 12px;border:1.5px solid var(--line);border-radius:14px;background:#F7F9FD">'
+ h+='<div class="nt-consent" style="margin-top:6px;padding:11px 12px;border:1.5px solid var(--line);border-radius:14px;background:#F7F9FD">'
   +'<div style="font-size:12px;font-weight:700;color:var(--on-var);margin-bottom:5px">Đọc cho khách trước khi lưu SĐT</div>'
   +'<div style="font-size:12.5px;line-height:1.6;margin-bottom:9px">“'+CONSENT_TXT+'”</div>'
   +'<div class="chips">'+[["Khách đồng ý",true],["Khách không đồng ý",false]].map(function(x){return '<div class="chip'+(u.consent===x[1]?" on":"")+'" onclick="S.user.consent='+x[1]+';draw()">'+x[0]+'</div>';}).join("")+'</div>'
-  +(u.consent===true?'<label>SĐT người mua *</label><input id="kid_phone" type="tel" inputmode="numeric" value="'+esc(u.phone||"")+'" oninput="S.user.phone=this.value;custHistPaint()" placeholder="VD: 0912345678"><div id="cust_hist">'+custSummary(u.phone)+'</div>':(u.consent===false?'<div style="font-size:11.5px;color:var(--on-var);margin-top:7px;line-height:1.5">Không lưu SĐT. Hồ sơ bé vẫn lưu trên máy này để vẽ biểu đồ, nhưng sẽ không tìm được theo số điện thoại.</div>':''))+'</div>';
+  +(u.consent===true?'<label>SĐT người mua *</label><input id="kid_phone" type="tel" inputmode="numeric" value="'+esc(u.phone||"")+'" oninput="S.user.phone=this.value;custHistPaint()" placeholder="VD: 0912345678"><div id="cust_hist">'+custSummary(u.phone)+'</div>':(u.consent===false?'<div style="font-size:11.5px;color:var(--on-var);margin-top:7px;line-height:1.5">Không lưu SĐT. '+(ok?'Hồ sơ bé vẫn lưu trên máy này để vẽ biểu đồ, nhưng sẽ không tìm được theo số điện thoại.':'Vẫn tư vấn bình thường.')+'</div>':''))+'</div>';
  return h;}
 /* THU SĐT NGƯỜI LỚN / MẸ BẦU: trước đây chỉ luồng trẻ em (kidBlock) mới hỏi đồng ý + SĐT; người lớn để phone=""
  * nên MẤT lead. Dùng CHUNG S.user.consent + S.user.phone (session gửi phone khi consent — sendTvSession obj-agnostic).
@@ -2125,7 +2136,7 @@ function consultGrowthCard(){if(!kidChild())return "";
  if(!synth)h+=growthAssess(b,ms)+growthSyncBlock(b)
   +'<button class="btn btnO" onclick="S.growth.baby=\''+b.id+'\';go(\'growth\')">'+ic('trending_up')+'Xem đầy đủ lịch sử đo của bé</button>';
  return h;}
-function startTV(){clearSess();S.step=1;S._cMarked=false;S._gSaved=false;S._gBabyId="";S._sessId="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S._sessSent=false;S.user={obj:"",gender:"",senior:false,postpartum:false,preterm:"",hist:[],cur:"",name:"",dob:"",consent:null,phone:""};S.m={};S.cls=null;S.needs=[];donMoi();go('tuvan');}
+function startTV(){clearSess();S.step=1;S._cMarked=false;S._gSaved=false;S._gBabyId="";S._sessId="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S._sessSent="";S.user={obj:"",gender:"",senior:false,postpartum:false,preterm:"",hist:[],cur:"",name:"",dob:"",consent:null,phone:""};S.m={};S.cls=null;S.needs=[];donMoi();go('tuvan');}
 /* Khách mới = đơn mới. TỪNG SAI (27/12/2026): khách trước lên đơn rồi bỏ dở -> đơn khách sau mang tên + SĐT khách trước, giỏ cộng dồn. */
 function donMoi(){S.cart={};S.orderVar={};S.orderNote="";S.orderCtkm="";S.orderPhone="";S.orderName="";S.orderAddr="";S.orderDisc="";S._ordSrc="";}
 function renderTV(){return progHead()+(S.step===1?tvStep1():S.step===2?tvStep2():S.step===3?tvStep3():tvStep4());}
@@ -2153,7 +2164,7 @@ function tvStep1(){var u=S.user,dyn='';
   dyn+='<label>Sản phẩm đang dùng (nếu có)</label><input value="'+esc(u.cur)+'" oninput="S.user.cur=this.value" placeholder="Tên sữa đang dùng...">';}
  return '<div class="card"><div class="sec-l" style="margin-bottom:11px"><div class="sec-ic">'+ic('person')+'</div><div><h3>Đối tượng sử dụng</h3><div class="sub">Chọn nhóm phù hợp với khách</div></div></div>'+cards+dyn+'</div>'
   +'<button class="btn btnN press" style="margin-top:14px" onclick="next1()">Tiếp tục'+ic('chevron_right')+'</button>';}
-function next1(){if(!S.user.obj){toast("Chọn đối tượng sử dụng.");return;}if(kidChild()&&!S.user.gender){toast("Chọn giới tính của bé — biểu đồ chuẩn WHO khác nhau giữa bé trai và bé gái.");return;}if(kidChild()&&S.user.dob){if(!kidDobOK()){toast("Ngày sinh không hợp lệ.");return;}var am0=kidAgeMo();if(S.user.obj==="tre_0_12"&&am0>13){toast("Ngày sinh cho thấy bé đã "+Math.floor(am0)+" tháng — chọn nhóm “Trẻ trên 1 tuổi”.");return;}if(S.user.obj==="tre_1_10"&&(am0<11||am0>=216)){toast(am0<11?"Ngày sinh cho thấy bé chưa tròn 1 tuổi — chọn nhóm “0–12 tháng”.":"Ngày sinh cho thấy bé từ 18 tuổi — chọn nhóm “Người trưởng thành”.");return;}if(S.user.consent==null){toast("Hỏi khách trước: có đồng ý cho lưu số điện thoại không?");return;}if(S.user.consent===true&&!kidPhoneOK(S.user.phone)){toast("Nhập SĐT người mua (10 số, bắt đầu bằng 0).");return;}if(S.user.consent===false)S.user.phone="";if(S.user.consent===true){var dmsg=dupBabyMsg(kidPhone(S.user.phone),(S.user.name||"").trim()||"Bé",S.user.dob,null,true);if(dmsg){toast(dmsg);return;}}syncKidAge();}if(S.user.obj==="adult"||S.user.obj==="pregnant"){if(S.user.consent==null){toast("Hỏi khách: có đồng ý cho lưu số điện thoại để chăm sóc không?");return;}if(S.user.consent===true&&!kidPhoneOK(S.user.phone)){toast("Nhập SĐT khách (10 số, bắt đầu bằng 0).");return;}if(S.user.consent===false){S.user.phone="";S.user.name="";}}if(!S.user.hist.length)S.user.hist=["Không có"];S.step=2;window.scrollTo(0,0);draw();}
+function next1(){if(!S.user.obj){toast("Chọn đối tượng sử dụng.");return;}if(kidChild()&&!S.user.gender){toast("Chọn giới tính của bé — biểu đồ chuẩn WHO khác nhau giữa bé trai và bé gái.");return;}if(kidChild()&&S.user.dob){if(!kidDobOK()){toast("Ngày sinh không hợp lệ.");return;}var am0=kidAgeMo();if(S.user.obj==="tre_0_12"&&am0>13){toast("Ngày sinh cho thấy bé đã "+Math.floor(am0)+" tháng — chọn nhóm “Trẻ trên 1 tuổi”.");return;}if(S.user.obj==="tre_1_10"&&(am0<11||am0>=216)){toast(am0<11?"Ngày sinh cho thấy bé chưa tròn 1 tuổi — chọn nhóm “0–12 tháng”.":"Ngày sinh cho thấy bé từ 18 tuổi — chọn nhóm “Người trưởng thành”.");return;}if(S.user.consent===true&&kidPhoneOK(S.user.phone)){var dmsg=dupBabyMsg(kidPhone(S.user.phone),(S.user.name||"").trim()||"Bé",S.user.dob,null,true);if(dmsg){toast(dmsg);return;}}syncKidAge();}/* Bé chưa rõ ngày sinh vẫn phải hỏi: TỪNG SAI (27/12/2026) bỏ qua cả câu đồng ý lẫn SĐT -> mất khách để Sale gọi. */if(kidChild()){if(S.user.consent==null){toast("Hỏi khách trước: có đồng ý cho lưu số điện thoại không?");return;}if(S.user.consent===true&&!kidPhoneOK(S.user.phone)){toast("Nhập SĐT người mua (10 số, bắt đầu bằng 0).");return;}if(S.user.consent===false)S.user.phone="";}if(S.user.obj==="adult"||S.user.obj==="pregnant"){if(S.user.consent==null){toast("Hỏi khách: có đồng ý cho lưu số điện thoại để chăm sóc không?");return;}if(S.user.consent===true&&!kidPhoneOK(S.user.phone)){toast("Nhập SĐT khách (10 số, bắt đầu bằng 0).");return;}if(S.user.consent===false){S.user.phone="";S.user.name="";}}if(!S.user.hist.length)S.user.hist=["Không có"];S.step=2;window.scrollTo(0,0);draw();}
 function tvStep2(){var o=S.user.obj,f='';
  function F(lb,k,u,ph){return '<div class="mfx"><label>'+lb+'</label><div class="mfield">'+inNum(k,ph)+'<span class="mu">'+u+'</span></div></div>';}
  var wh='<div class="row">'+F("Cân nặng","w","kg","0.0")+F("Chiều cao","h","cm","0.0")+'</div>';
@@ -2298,7 +2309,7 @@ function contraLater(ct){
  }
  return h+'</div>';}
 function tvStep4(){var contra=contraCheck();
- try{sendTvSession();}catch(e){}   /* gửi phiên tư vấn về Data Hub (1 lần/phiên, có hàng đợi offline) */
+ sendTvSession();   /* gửi phiên tư vấn về Data Hub (sửa số đo thì gửi bản mới, có hàng đợi offline) */
  if(contra){var cc=S.cls;
   return '<div class="stack">'+patientSummary()
    +'<div class="card"><div class="sec-l" style="margin-bottom:10px"><div class="sec-ic" style="background:var(--red-s);color:var(--red)">'+ic('block')+'</div><h3 style="color:var(--red)">'+esc(contra.title)+'</h3></div><div class="danger">'+esc(contra.b)+'</div></div>'
@@ -2492,11 +2503,12 @@ function reSend(id){var a=orders();for(var i=0;i<a.length;i++)if(a[i].id===id&&(
 /* Bấm đúp "Chốt đơn": cú thứ hai rơi trúng nút Hoàn tất của đơn KHÁCH KHÁC vừa hiện ra dưới ngón tay -> bỏ qua 1,2 giây đầu. */
 function markDone(id){if(Date.now()-(S._chotLuc||0)<1200)return;var a=orders();for(var i=0;i<a.length;i++)if(a[i].id===id)a[i].status="hoan_tat";saveOrders(a);toast("Đã đánh dấu Hoàn tất.");draw();}
 function renderOrders(){var a=orders().slice().reverse();
- if(!a.length)return '<div class="sec" style="margin-bottom:12px"><div class="sec-l"><div class="sec-ic">'+ic('receipt_long')+'</div><h3>Đơn của tôi</h3></div></div><div class="card ord-empty" style="text-align:center;padding:28px 18px"><div class="ei">'+ic('receipt_long')+'</div><div style="font-family:var(--fd);font-weight:700;font-size:15px">Chưa có đơn nào</div><div style="font-size:12.5px;color:var(--on-var);margin-top:5px;line-height:1.6">Lên đơn cho khách từ tab Lên đơn hoặc màn Kết quả tư vấn — đơn sẽ tự hiện ở đây.</div><button class="btn btnP press" style="margin-top:16px" onclick="go(\'makeorder\')">'+ic('add_shopping_cart')+'Tạo đơn mới</button></div>';
+ if(!a.length)return sessCho()+'<div class="sec" style="margin-bottom:12px"><div class="sec-l"><div class="sec-ic">'+ic('receipt_long')+'</div><h3>Đơn của tôi</h3></div></div><div class="card ord-empty" style="text-align:center;padding:28px 18px"><div class="ei">'+ic('receipt_long')+'</div><div style="font-family:var(--fd);font-weight:700;font-size:15px">Chưa có đơn nào</div><div style="font-size:12.5px;color:var(--on-var);margin-top:5px;line-height:1.6">Lên đơn cho khách từ tab Lên đơn hoặc màn Kết quả tư vấn — đơn sẽ tự hiện ở đây.</div><button class="btn btnP press" style="margin-top:16px" onclick="go(\'makeorder\')">'+ic('add_shopping_cart')+'Tạo đơn mới</button></div>';
  var nDone=0;for(var oi=0;oi<a.length;oi++)if(a[oi].status==="hoan_tat")nDone++;
  var strip='<div class="ord-strip"><div class="ord-stat" style="--tc:var(--navy)"><div class="n">'+a.length+'</div><div class="l">Tổng đơn</div></div>'
   +'<div class="ord-stat" style="--tc:var(--warn-d)"><div class="n">'+pendingOrders().length+'</div><div class="l">Chờ gửi</div></div>'
   +'<div class="ord-stat" style="--tc:var(--ok)"><div class="n">'+nDone+'</div><div class="l">Hoàn tất</div></div></div>';
+ strip=sessCho()+strip;
  var cards=a.map(function(o){var st=OST[o.status]||OST.cho_gui;var d=new Date(o.at);var tm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' '+d.getDate()+'/'+(d.getMonth()+1);
   var lines=o.items.map(function(it){return '<div class="ord-line"><span class="e">'+it.e+'</span><span style="flex:1">'+esc(it.name)+' · '+esc(it.pack)+'</span><span class="qty">x'+it.qty+'</span></div>';}).join('');
   return '<div class="card ord-card" style="border-left-color:'+st[1]+'"><div class="ord-head"><div class="ord-id"><span class="ci">'+ic('receipt_long')+'</span>'+o.id+'</div><span class="ost" style="background:'+st[2]+'"><i class="od" style="background:'+st[1]+'"></i>'+st[0]+'</span></div>'
@@ -2505,6 +2517,7 @@ function renderOrders(){var a=orders().slice().reverse();
    +(o.note?'<div class="ord-tag">📝 <span>'+esc(o.note)+'</span></div>':'')+(o.ctkm?'<div class="ord-tag">🎁 <span>'+esc(o.ctkm)+'</span></div>':'')
    +(o.status==="loi_gui"?'<div class="ord-err"><span class="ci">'+ic('warning')+'</span><span>Chưa gửi được (đã thử '+(o.tries||MAX_TRIES)+' lần'+(o.err?' · '+esc(o.err):'')+'). Báo quản trị kiểm đơn, rồi bấm Gửi lại.</span></div>':'')
    +(o.status==="cho_gui"&&o.err?'<div class="ord-err"><span class="ci">'+ic('schedule')+'</span><span>Chưa gửi được: '+esc(o.err)+'. Đơn vẫn giữ trên máy, app tự gửi lại.</span></div>':'')
+   +(o.maSai?'<div class="ord-err"><span class="ci">'+ic('warning')+'</span><span>Mã NPP trên máy không còn dùng được nên đơn đã về CÔNG TY, chưa về NPP của bạn. Báo NPP biết đơn này, rồi xin mã mới để nhập lại ở tab Tăng trưởng.</span></div>':'')
    +'<div class="ord-acts">'
    +((o.status==="cho_gui"||o.status==="loi_gui")?'<button class="btn btnO press" onclick="reSend(\''+o.id+'\')">'+ic('refresh')+'Gửi lại</button>':'')
    +((o.status==="cho_xac_nhan"||o.status==="da_gui")?'<button class="btn btnN press" onclick="markDone(\''+o.id+'\')">'+ic('verified')+'Đánh dấu Hoàn tất</button>':'')
