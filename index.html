@@ -1325,6 +1325,37 @@
   .nt-back{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 12px 6px;padding:0 12px;border-radius:12px;background:var(--navy);color:#fff!important;font-weight:700;text-decoration:none}
   .nt-pbadge{margin:2px 12px 12px;padding:9px 12px;border-radius:12px;background:#EEF3FF;color:var(--navy);font-size:12px;line-height:1.5}
 </style>
+<style id="tn0101">/* 01/01/2027 — tấm chi tiết sản phẩm: ảnh tràn lề, tấm trắng gối lên ảnh, một việc chính ở dưới; vệt chọn thanh dưới trượt theo tab */
+.sheet-panel .grab{position:absolute;top:8px;left:50%;transform:translateX(-50%);margin:0;z-index:6;background:rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(20,32,79,.25)}
+.pd-dong{position:sticky;top:0;height:64px;margin-bottom:-64px;padding:0 14px 0 16px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:22px 22px 0 0;transition:background .2s,box-shadow .2s}
+.pd-dong b{min-width:0;font-family:var(--fd);font-weight:800;font-size:16px;color:var(--navy);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd-dong.cuon{background:rgba(255,255,255,.97);box-shadow:0 1px 0 var(--line)}.pd-dong.cuon b{opacity:1;transform:none}.pd-dong.cuon .x{box-shadow:none;background:var(--sc-low)}
+.pd-dong .x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:var(--navy);font-size:21px;display:grid;place-items:center;box-shadow:0 6px 18px rgba(20,32,79,.24);cursor:pointer;transition:transform .15s}
+.pd-dong .x:active{transform:scale(.92)}.pd-dong .x:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+#sheetin>.phero{margin:0;border-radius:0;box-shadow:none;max-height:none;aspect-ratio:1/.9}
+#sheetin>.phero .tagc{top:auto;bottom:38px;left:15px;font-size:12px}#sheetin>.phero .kc{bottom:38px;right:15px}
+.pb.pd-tam{position:relative;z-index:3;margin-top:-24px;padding:20px 15px 0;border-radius:24px 24px 0 0;background:#fff}
+.pd-tam .pdt-head{margin-top:0}.pd-tam .pdt-head .nmx{font-size:24px;font-weight:800;line-height:1.2;color:var(--navy);text-wrap:balance}.pd-tam .pdt-head .sx{font-size:14px;line-height:1.5;margin-top:5px}
+.pd-ba{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0 4px}
+.pd-ba>div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;border-radius:16px;background:var(--sc-low);text-align:center}
+.pd-ba b{font-family:var(--fd);font-weight:800;font-size:19px;line-height:1.2;color:var(--navy)}.pd-ba span{font-size:12px;line-height:1.35;color:var(--on-var)}
+.pd-ss{width:100%;margin-top:16px}
+.pd-tam .pactbar{margin-top:16px}.pd-tam .pactbar>.btnP{min-height:50px;font-size:15px}
+.nav button:before{display:none}
+.nav::before{content:"";position:absolute;top:0;left:0;width:30px;height:3px;border-radius:0 0 3px 3px;background:var(--navy);transform:translateX(calc(var(--tx,0px) - 15px));transition:transform .36s cubic-bezier(.3,1.25,.5,1),opacity .2s;opacity:0}
+.nav.co-on::before{opacity:1}
+html.sp-bay #sheet.open .sheet-panel{animation:none}
+::view-transition-group(sp-anh){animation-duration:.4s;animation-timing-function:cubic-bezier(.22,.9,.3,1)}
+::view-transition-old(sp-anh),::view-transition-new(sp-anh){width:100%;height:100%;object-fit:cover}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.26s}
+html.sp-bay .pd-tam{view-transition-name:sp-tam}
+::view-transition-new(sp-tam):only-child{animation:spLen .4s cubic-bezier(.22,.9,.3,1) both}
+::view-transition-old(sp-tam):only-child{animation:spXuong .24s ease-in both}
+@keyframes spLen{from{transform:translateY(70px);opacity:0}}@keyframes spXuong{to{transform:translateY(70px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.nav::before,.pd-dong .x{transition:none}}
+.pd-tam .szsel{margin-bottom:14px}
+@media print{.pd-dong{display:none}.pb.pd-tam{margin-top:0}}
+</style>
 </head>
 <body>
 <script>/* CHẾ ĐỘ ĐỐI TÁC (10/12/2026, Bi'S MART gắn link vào LMS của họ): mở bằng ?mode=tuvan -> CHỈ còn Tư vấn, Sản phẩm, Hỏi-Đáp,
@@ -1389,7 +1420,7 @@
   <button data-t="qa"><span class="ic" data-ic="forum"></span>Hỏi-Đáp</button>
 </nav>
 
-<div id="sheet"><div class="bg" onclick="closeP()"></div><div class="sheet-panel"><div class="grab"></div><div id="sheetin"></div></div></div>
+<div id="sheet"><div class="bg" onclick="dongP()"></div><div class="sheet-panel"><div class="grab"></div><div id="sheetin"></div></div></div>
 <div class="toast" id="toast"></div>
 <div id="splash"><div class="sp-in"><img id="splogo" alt="" style="display:none"><img id="spmc" alt="" style="display:none"><div class="sp-brand"><div class="sp-logo"><img src="assets/logo-nutritie.png" alt="Nutritie" width="190" height="69"></div><div class="sp-sub2">CHUYÊN GIA DINH DƯỠNG</div><div class="sp-tag2">Đúng nhu cầu · Chuẩn công bố</div></div><div class="sp-stage2"><div class="sp-ring3"></div><img class="sp-girl" src="nhanvat.webp" alt="Chuyên gia Nutritie" onerror="this.style.display='none'"><div class="orb2" style="left:-4%;top:20%;animation-delay:.35s"><img src="assets/icons/nz_miendich.png" alt="Miễn dịch"></div><div class="orb2" style="left:-6%;top:58%;animation-delay:.5s"><img src="assets/icons/nz_naobo.png" alt="Não bộ"></div><div class="orb2" style="right:-4%;top:18%;animation-delay:.65s"><img src="assets/icons/nz_tieuhoa.png" alt="Tiêu hóa"></div><div class="orb2" style="right:-7%;top:50%;animation-delay:.8s"><img src="assets/icons/nz_chieucao.png" alt="Chiều cao"></div><div class="orb2" style="left:calc(50% - 32px);bottom:-8%;animation-delay:.95s"><img src="assets/icons/nz_cannang.png" alt="Cân nặng"></div></div><div class="sp-dots"><span></span><span></span><span></span></div></div><div id="spslow" role="status"></div></div>
 <script>/* Màn mở đầu: KHÔNG hiện chữ báo lỗi (khách 14/10/2026: "bỏ text lỗi ngoài giao diện chờ", lúc có lúc không). Lỗi chỉ ghi console. Treo quá 15 giây thì chỉ hiện nút "Chạm để tải lại". */(function(){var up=false;window.__appUp=function(){up=true;var e=document.getElementById("spslow");if(e)e.style.display="none";};window.addEventListener("error",function(ev){if(!up&&window.console)console.warn("Khởi động lỗi:",ev&&ev.message);});setTimeout(function(){if(up)return;var e=document.getElementById("spslow");if(!e)return;e.innerHTML='<a href="" onclick="location.reload();return false">Chạm để tải lại</a>';e.style.display="block";},15000);})();</script>
@@ -2355,7 +2386,7 @@ var HL_SLIDES=[["canxipro","Cho người trưởng thành, người cao tuổi c
 function hlCarousel(){ var sl=HL_SLIDES.filter(function(x){return !!hlName(x[0]);}); if(!sl.length) return "";
  return '<div class="hl-wrap"><div class="hl-track" role="region" aria-roledescription="dải trượt" aria-label="Sản phẩm nổi bật — vuốt ngang để xem thêm" onscroll="hlSync(this)">'
   +sl.map(function(x,i){ var nm=hlName(x[0]);
-   return '<button class="hl-s" data-pid="'+x[0]+'" aria-label="Nổi bật '+(i+1)+'/'+sl.length+': '+esc(nm)+' — xem chi tiết" style="--g1:'+x[2]+';--g2:'+x[3]+';--g3:'+x[4]+';--sh:'+x[5]+';--tx:'+x[6]+'" onclick="openP(\''+x[0]+'\')"><span class="hl-t"><span class="hl-k">Nổi bật</span><b>'+esc(nm)+'</b><span class="hl-sub">'+esc(x[1])+'</span><span class="hl-go">Xem chi tiết</span></span><img src="'+prodSrc(x[0])+'" alt="" loading="'+(i?'lazy':'eager')+'" onerror="this.onerror=null;this.src='+"'"+pimg(x[0])+"'"+'"></button>'; }).join("")
+   return '<button class="hl-s" data-pid="'+x[0]+'" aria-label="Nổi bật '+(i+1)+'/'+sl.length+': '+esc(nm)+' — xem chi tiết" style="--g1:'+x[2]+';--g2:'+x[3]+';--g3:'+x[4]+';--sh:'+x[5]+';--tx:'+x[6]+'" onclick="moP(\''+x[0]+'\',this)"><span class="hl-t"><span class="hl-k">Nổi bật</span><b>'+esc(nm)+'</b><span class="hl-sub">'+esc(x[1])+'</span><span class="hl-go">Xem chi tiết</span></span><img src="'+prodSrc(x[0])+'" alt="" loading="'+(i?'lazy':'eager')+'" onerror="this.onerror=null;this.src='+"'"+pimg(x[0])+"'"+'"></button>'; }).join("")
   +'</div>'+(sl.length>1?'<div class="hl-dots">'+sl.map(function(x,i){ return '<button type="button" class="hl-dot'+(i?'':' on')+'" aria-label="Xem sản phẩm nổi bật '+(i+1)+'" onclick="hlGo(this,'+i+')"></button>'; }).join("")+'</div>':'')+'</div>'; }
 function hlSync(tr){ var n=tr.children.length; if(!n) return; var w=tr.children[0].offsetWidth+10, i=Math.max(0,Math.min(n-1,Math.round(tr.scrollLeft/w)));
  var d=tr.parentNode.querySelectorAll(".hl-dot"); for(var k=0;k<d.length;k++) d[k].classList.toggle("on",k===i); }
@@ -2379,21 +2410,39 @@ function renderSP(){var cat=S.spCat||"all";
   +(cat==="all"?'<div style="margin-top:14px">'+boBanner(false)+'</div>':'');
  if(adults.length){h+='<div class="spx-h">'+(cat==="mama"?'Cho mẹ bầu':'Người lớn & mẹ bầu')+'</div><div class="spx-list">';
   adults.forEach(function(p){var sb=stockBadge(p.id),bg=PNG_BG[p.id];
-   h+='<div class="spx-card press" data-pid="'+p.id+'" role="button" tabindex="0" onclick="openP(\''+p.id+'\')"><div class="spx-ph"><img'+(bg?'':' class="cut"')+' src="'+(bg?'products/'+p.id+'-bg.webp?v=1':prodSrc(p.id))+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.onerror=null;this.className=\'cut\';this.src=pimg(\''+p.id+'\')"></div><div class="spx-b"><div class="spx-nm">'+esc(p.name)+'</div><span class="spx-chip"'+(p.id==="mama"?' style="background:#FCE8EC;color:#A3123F"':'')+'>'+esc(SP_CHIP[p.id]||p.tag)+'</span>'+(sb?'<div>'+sb+'</div>':'')+'<span class="spx-go">Xem chi tiết'+ic('chevron_right')+'</span></div></div>';});
+   h+='<div class="spx-card press" data-pid="'+p.id+'" role="button" tabindex="0" onclick="moP(\''+p.id+'\',this)"><div class="spx-ph"><img'+(bg?'':' class="cut"')+' src="'+(bg?'products/'+p.id+'-bg.webp?v=1':prodSrc(p.id))+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.onerror=null;this.className=\'cut\';this.src=pimg(\''+p.id+'\')"></div><div class="spx-b"><div class="spx-nm">'+esc(p.name)+'</div><span class="spx-chip"'+(p.id==="mama"?' style="background:#FCE8EC;color:#A3123F"':'')+'>'+esc(SP_CHIP[p.id]||p.tag)+'</span>'+(sb?'<div>'+sb+'</div>':'')+'<span class="spx-go">Xem chi tiết'+ic('chevron_right')+'</span></div></div>';});
   h+='</div>';}
  if(kids.length){h+='<div class="spx-h" style="margin-top:26px">Dành cho trẻ em</div><div style="margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#E6F2FB;font-size:13.5px;line-height:1.5"><b style="color:var(--navy)">Sữa mẹ là thức ăn tốt nhất cho sức khỏe và sự phát triển toàn diện của trẻ nhỏ.</b></div>';
   /* Anh Đức chốt 10/12/2026: app CHỈ dùng để tư vấn (nhân viên / đối tác) -> SP trẻ em hiện ảnh lon như SP người lớn,
      vẫn đứng sau câu sữa mẹ. Ảnh products/*.png của SP trẻ em vốn CÓ nền cảnh -> phủ kín khung như SP người lớn. */
   h+='<div class="spx-list">';
   kids.forEach(function(p){var sb=stockBadge(p.id);
-   h+='<div class="spx-card press" data-pid="'+p.id+'" role="button" tabindex="0" onclick="openP(\''+p.id+'\')"><div class="spx-ph"><img src="'+prodSrc(p.id)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.onerror=null;this.src=pimg(\''+p.id+'\')"></div><div class="spx-b"><div class="spx-nm">'+esc(p.name)+'</div><span class="spx-chip" style="background:#FFF4DC;color:#7A5200">'+esc(p.tag)+'</span>'+(sb?'<div>'+sb+'</div>':'')+'<span class="spx-go">Xem chi tiết'+ic('chevron_right')+'</span></div></div>';});
+   h+='<div class="spx-card press" data-pid="'+p.id+'" role="button" tabindex="0" onclick="moP(\''+p.id+'\',this)"><div class="spx-ph"><img src="'+prodSrc(p.id)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.onerror=null;this.src=pimg(\''+p.id+'\')"></div><div class="spx-b"><div class="spx-nm">'+esc(p.name)+'</div><span class="spx-chip" style="background:#FFF4DC;color:#7A5200">'+esc(p.tag)+'</span>'+(sb?'<div>'+sb+'</div>':'')+'<span class="spx-go">Xem chi tiết'+ic('chevron_right')+'</span></div></div>';});
   h+='</div>';}
  return h;}
 var sheet=document.getElementById('sheet'),sheetin=document.getElementById('sheetin');
+/* 01/01/2027: ảnh ở thẻ bay vào tấm chi tiết rồi bay về đúng thẻ. Máy không có startViewTransition (iPhone trước iOS 18)
+   hoặc bật giảm chuyển động: mở / đóng thẳng như cũ. openP / closeP giữ nguyên (đồng bộ) cho các chỗ gọi khác + nút Back. */
+function spBay(lam,tu,den){ var re=false; try{ re=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+ if(!document.startViewTransition||re||document.hidden||!tu) return lam();
+ var H=document.documentElement; H.classList.add('sp-bay'); tu.style.viewTransitionName='sp-anh';
+ var t=document.startViewTransition(function(){ tu.style.viewTransitionName=''; lam(); var d=den(); if(d)d.style.viewTransitionName='sp-anh'; });
+ t.updateCallbackDone.catch(function(e){ console.error('Đổi màn sản phẩm lỗi:',e); });
+ var xong=function(){ var d=den(); if(d)d.style.viewTransitionName=''; H.classList.remove('sp-bay'); }; t.finished.then(xong,xong); }
+var _spThe=null;
+(function(){ var s=document.querySelector('.sheet-panel'); if(s)s.addEventListener('scroll',function(){ var d=s.querySelector('.pd-dong'),h=spHero(); if(d)d.classList.toggle('cuon',!!h&&h.getBoundingClientRect().bottom<s.getBoundingClientRect().top+100); },{passive:true}); })();
+function spHero(){ return document.querySelector('#sheetin .phero'); }
+function spAnh(){ var a=_spThe&&_spThe.isConnected?_spThe.querySelector('img'):null; if(!a)return null; var r=a.getBoundingClientRect(); return (r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth)?a:null; }
+function moP(id,nut){ _spThe=nut||null; spBay(function(){ openP(id); },spAnh(),spHero); }
+function dongP(){ if(!spAnh()||!spHero()){ closeP(); return; } spBay(closeP,spHero(),spAnh); }
+/* 3 ô đầu tấm chi tiết: đọc từ "usage" + "kcalml", không gõ tay; thiếu cách pha (pha sẵn, Glupro) thì không hiện 3 ô, giữ nhãn kcal trên ảnh */
+function pdBa(p){ var u=p.usage||'',m=u.match(/(\d+)\s*muỗng gạt/),n=u.match(/(\d+)\s*ml nước/),k=p.kcalml; if(!m||!n||!k)return '';
+ return '<div class="pd-ba">'+[[m[1],'muỗng gạt'],[n[1]+' ml','nước ấm 50°C'],[String(Math.round(k*100)/100).replace('.',','),'kcal / ml']].map(function(x){ return '<div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>'; }).join('')+'</div>'; }
 function openP(id){var p=P(id);if(!p)return;
  var img=pimg(p.id);
  var heroImg=(typeof PNG_BG!=='undefined'&&PNG_BG[p.id])?'<img src="products/'+p.id+'-bg.webp?v=1" alt="'+esc(p.name)+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0" onerror="this.onerror=null;this.className=\'hero-cut\';this.removeAttribute(\'style\');this.src=prodSrc(\''+p.id+'\')">':img?'<img class="hero-cut" src="'+prodSrc(p.id)+'" alt="'+esc(p.name)+'" onerror="this.onerror=null;this.className=\'\';this.style.cssText=\'position:absolute;inset:7%;width:86%;height:86%;object-fit:contain\';this.src=pimg(\''+p.id+'\')">':'<span class="emo">'+p.e+'</span>';
- var hero='<div class="phero pop" style="background:'+p.grad+'">'+heroImg+'<div class="scr"></div><span class="tagc">'+ic('verified')+esc(p.tag)+'</span><span class="kc">'+p.kcalml+' <small>kcal/ml</small></span></div>';
+ var ba=pdBa(p);
+ var hero='<div class="phero" style="background:'+p.grad+'">'+heroImg+'<div class="scr"></div><span class="tagc">'+ic('verified')+esc(p.tag)+'</span>'+(ba?'':'<span class="kc">'+String(p.kcalml).replace('.',',')+' <small>kcal/ml</small></span>')+'</div>';
  var KW=[['DHA','DHA'],['ARA','ARA'],['2\'-FL HMO','HMO'],['Sữa non','Sữa non'],['MK-7','MK-7'],['FOS/Inulin','FOS'],['Canxi','Canxi'],['Whey','Whey'],['MCT','MCT'],['Glucosamine','Glucosamine'],['Lactium','Lactium'],['Axit Folic','Folic'],['Sắt','Sắt'],['Lysine','Lysine'],['Choline','Choline'],['5 Enzyme','Enzyme']];
  var txt=p.claims.join(' ')+' '+p.facts;var chips='';var cn=0;
  for(var ci=0;ci<KW.length&&cn<5;ci++){if(txt.indexOf(KW[ci][1])>-1){chips+='<span>'+ic('biotech')+esc(KW[ci][0])+'</span>';cn++;}}
@@ -2418,8 +2467,8 @@ function openP(id){var p=P(id);if(!p)return;
  var selPack=ovar(p.id);
  var pdtHead='<div class="pdt-head"><div style="min-width:0"><div class="nmx">'+esc(p.name)+'</div><div class="sx">'+esc(p.tag)+' · '+esc(p.tl)+'</div></div></div>';
  var pdtSize='<div class="szlbl">Chọn quy cách</div><div class="szsel">'+packs(p.id).map(function(q){return '<div class="sz'+(selPack===q?' on':'')+'" onclick="setDetailPack(\''+p.id+'\',\''+q.replace(/'/g,"\\'")+'\')">'+esc(q)+'</div>';}).join('')+'</div>';
- sheetin.innerHTML='<div class="ph"><div style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;background:'+p.grad+'">'+p.e+'</div><div><div style="font-family:var(--fd);font-weight:700;font-size:15px">'+esc(p.name)+'</div><div style="font-size:11px;color:var(--navy);font-weight:600">'+esc(p.tag)+'</div></div><button class="x" onclick="closeP()">'+ic('close')+'</button></div>'
-  +'<div class="pb">'+hero+pdtHead+pdtSize+chipset
+ sheetin.innerHTML='<div class="pd-dong"><b aria-hidden="true">'+esc(p.name)+'</b><button class="x" onclick="dongP()" aria-label="Đóng chi tiết sản phẩm">'+ic('close')+'</button></div>'
+  +hero+'<div class="pb pd-tam">'+pdtHead+ba+pdtSize+chipset
   +(window.NT_PARTNER?'':(function(){var sb=stockBadge(p.id,selPack,true),q=stockLevel(p.id,selPack);return '<div class="plbl">'+ic('monitor_weight')+'Tồn kho tại quầy · '+esc(selPack)+'</div><div class="insight" style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">'+(sb?sb+'<span style="color:var(--on-var);font-size:12px">Còn '+q+' '+esc(selPack)+' tại máy'+(stockUrl()?' · đã nối kho':' · lưu tại máy')+'</span>':'<span style="color:var(--on-var);font-size:12px">Chưa thiết lập tồn kho cho sản phẩm này.</span>')+'</div>';})())
   +'<div class="plbl">'+ic('workspace_premium')+'Điểm vàng</div><div class="insight">'+esc(p.gold)+'</div>'
   +'<div class="plbl">'+ic('check_circle')+'LỢI ÍCH SẢN PHẨM</div><div class="bul">'+bul+'</div>'
@@ -2430,9 +2479,10 @@ function openP(id){var p=P(id);if(!p)return;
   +dossierHtml
   +chotSaleBlock(p.id)
   
-  +'<div class="pactbar"><div class="btnrow"><button class="btn btnO" onclick="cartAdd(\''+p.id+'\',1);closeP();toast(\'Đã thêm vào giỏ hàng\')">'+ic('add_shopping_cart')+'Thêm vào giỏ</button><button class="btn btnP" onclick="orderFromRec([\''+p.id+'\'])">'+ic('receipt_long')+'Lên đơn ngay</button></div>'
-  +'<button class="btn btnW" style="margin-top:10px" onclick="pickCompare(\''+p.id+'\')">'+ic('compare_arrows')+'So sánh với sản phẩm khác</button></div>'
-  +'<div class="dis">'+legalText(p.id)+'</div></div>';
+  +'<button class="btn btnW pd-ss" onclick="pickCompare(\''+p.id+'\')">'+ic('compare_arrows')+'So sánh với sản phẩm khác</button>'
+  +'<div class="dis">'+legalText(p.id)+'</div>'
+  +'<div class="pactbar">'+(window.NT_PARTNER?'':'<div class="btnrow"><button class="btn btnO" onclick="cartAdd(\''+p.id+'\',1);closeP();toast(\'Đã thêm vào giỏ hàng\')">'+ic('add_shopping_cart')+'Thêm vào giỏ</button><button class="btn btnO" onclick="orderFromRec([\''+p.id+'\'])">'+ic('receipt_long')+'Lên đơn</button></div>')
+  +'<button class="btn btnP" onclick="closeP();startTV()">'+ic('stethoscope')+'Tư vấn khách</button></div></div>';
  sheet.classList.add('open');document.body.style.overflow='hidden';}
 function closeP(){sheet.classList.remove('open');document.body.style.overflow='';}
 function setDetailPack(id,pack){ if(!S.orderVar)S.orderVar={}; S.orderVar[id]=pack; openP(id); }
@@ -3949,7 +3999,9 @@ window.addEventListener('popstate',function(ev){
   if(st&&st.ovl){ history.back(); return; }      /* mục lịch sử của lớp phủ đã đóng từ trước (mồ côi): bỏ qua, lùi tiếp */
   if(st&&st.tab){ _navPop=true; try{ go(st.tab); }finally{ _navPop=false; } return; }
   if(S.tab!=="home"){ _navPop=true; try{ go('home'); }finally{ _navPop=false; } } });
-function go(t){if(t==="rewards"&&!RW_ON)t="home";if(window.NT_PARTNER&&NT_ALLOW.indexOf(t)<0)t="tuvan";if(_lastTab===null)_lastTab=S.tab;if(!_navPop&&t!==_lastTab)navPush({tab:t});_lastTab=t;S.tab=t;var b=document.getElementById('nav').querySelectorAll('button');for(var i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].getAttribute('data-t')===t);if(t==="tuvan"&&S.step>4)S.step=1;window.scrollTo(0,0);draw();}
+function navVet(){ var n=document.getElementById('nav'),o=n&&n.querySelector('button.on'); n.classList.toggle('co-on',!!(o&&o.offsetWidth)); if(o&&o.offsetWidth)n.style.setProperty('--tx',(o.offsetLeft+o.offsetWidth/2)+'px'); }
+addEventListener('resize',navVet);
+function go(t){if(t==="rewards"&&!RW_ON)t="home";if(window.NT_PARTNER&&NT_ALLOW.indexOf(t)<0)t="tuvan";if(_lastTab===null)_lastTab=S.tab;if(!_navPop&&t!==_lastTab)navPush({tab:t});_lastTab=t;S.tab=t;var b=document.getElementById('nav').querySelectorAll('button');for(var i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].getAttribute('data-t')===t);navVet();if(t==="tuvan"&&S.step>4)S.step=1;window.scrollTo(0,0);draw();}
 var nbs=document.getElementById('nav').querySelectorAll('button');for(var i=0;i<nbs.length;i++)nbs[i].onclick=(function(el){return function(){var t=el.getAttribute('data-t');if(t==="tuvan")startTV();else go(t);};})(nbs[i]);
 /* ===== ĐĂNG NHẬP MÃ PG — chào mừng + đếm sai + tạm khóa (phong cách CineMo) ===== */
 var LF_KEY="nt_login_fails",LL_KEY="nt_login_lock",LR_KEY="nt_login_remember",MAXF=5,LOCKMIN=15,_lgTimer=null;
