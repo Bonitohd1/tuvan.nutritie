@@ -100,7 +100,10 @@ with sync_playwright() as p:
                 check(T(f'NĐ100: thẻ {pid} có câu khuyến cáo sữa mẹ'), pg.evaluate("document.getElementById('sheetin').innerText.indexOf(SME_VI)>=0"))
                 pg.evaluate("closeP()")
             # nút Back của điện thoại / LMS: mục lịch sử trỏ tab ngoài phạm vi vẫn về Tư vấn
-            pg.evaluate("history.pushState({tab:'admin'},'');history.pushState({tab:'qa'},'')"); pg.go_back(); pg.wait_for_timeout(300)
+            # TUNG SAI (01/01/2027): closeP() o tren tu lui lich su 1 nhip (ovlSync); chen pushState vao giua nhip do -> webkit doc nham man cu. Cho lui xong roi moi thu.
+            pg.wait_for_function("_ovlSelf===0&&!_ovlStack.length&&!(history.state&&history.state.ovl)", timeout=8000); pg.wait_for_timeout(350)
+            pg.evaluate("window.__lui=0;addEventListener('popstate',()=>setTimeout(()=>{window.__lui=1},0),{once:true});history.pushState({tab:'admin'},'');history.pushState({tab:'qa'},'')"); pg.go_back()
+            pg.wait_for_function('window.__lui===1', timeout=8000)
             check(T('popstate tới mục lịch sử "quản trị" -> về Tư vấn'), pg.evaluate("S.tab") == 'tuvan', pg.evaluate("S.tab"))
             check(T('mở thẳng link (không từ trang khác) -> không có nút Quay lại'), pg.evaluate("!window.NT_BACK&&!document.querySelector('.nt-back')"))
             # 10/12: ẩn tài liệu NỘI BỘ chốt sale (có cả SP dưới 24 tháng) + ô tồn kho tại quầy
