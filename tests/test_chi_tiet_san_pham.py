@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """Tấm chi tiết sản phẩm (01/01/2027): ảnh bay từ thẻ, đóng về đúng chỗ, 3 ô cách pha đọc từ hồ sơ (thiếu thì không hiện), một việc chính "Tư vấn khách", dải tên khi cuộn, chế độ đối tác không có nút giỏ / đơn.
-Kiểm ngược: MUT=ten_lap|bia_so|nut_troi|vet_dung phải SAI."""
+Kiểm ngược: MUT=ten_lap|bia_so|nut_troi|sot_dau|vet_dung phải SAI."""
 import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); MUT = os.environ.get('MUT', '')
 HTML = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
-DOI = {'ten_lap': ('\'<div class="pb pd-tam">\'+pdtHead', '\'<div class="pb pd-tam">\'+pdtHead+pdtHead'), 'bia_so': ("if(!m||!n||!k)return '';", 'm=m||[0,4];n=n||[0,1];'), 'nut_troi': ('.pd-dong{position:sticky', '.pd-dong{position:relative'), 'vet_dung': ('navVet();if(t', 'if(t')}
+DOI = {'ten_lap': ('\'<div class="pb pd-tam">\'+pdtHead', '\'<div class="pb pd-tam">\'+pdtHead+pdtHead'), 'bia_so': ("if(!m||!n||!k)return '';", 'm=m||[0,4];n=n||[0,1];'), 'nut_troi': ('.pd-dong{position:sticky', '.pd-dong{position:relative'), 'sot_dau': ("if(gan)gan.style.viewTransitionName=''; H", "var d=den(); if(d)d.style.viewTransitionName=''; H"), 'vet_dung': ('navVet();if(t', 'if(t')}
 if MUT:
     a, b = DOI[MUT]; assert a in HTML, MUT; HTML = HTML.replace(a, b)
 class H(http.server.SimpleHTTPRequestHandler):
@@ -44,6 +44,7 @@ for B, MD in (('chromium', 'doitac'), ('webkit', 'doitac'), ('chromium', 'pg')):
         g.evaluate("document.querySelector('.sheet-panel').scrollTo(0,1e6)"); g.wait_for_timeout(300)
         g.locator('.pd-dong .x').click(); CHO(g,y); g.wait_for_timeout(600); D('dong: dung cho cu',not g.evaluate("document.getElementById('sheet').classList.contains('open')") and abs(g.evaluate('scrollY')-y)<3,[y,g.evaluate('scrollY')])
         g.locator('.spx-card').nth(1).click(); g.wait_for_timeout(900); g.go_back(); g.wait_for_timeout(700); D('Back cua may chi dong tam',not g.evaluate("document.getElementById('sheet').classList.contains('open')") and g.evaluate('S.tab')=='sp',g.evaluate('S.tab'))
+        g.evaluate("go('sp')"); g.locator('.spx-card').nth(0).click(); g.wait_for_timeout(700); g.locator('.pd-dong .x').click(); g.wait_for_function("!document.getElementById('sheet').classList.contains('open')"); g.evaluate("document.querySelectorAll('.spx-card')[1].click()"); g.wait_for_timeout(1300); D('cham nhanh: mo dung san pham ke',g.evaluate("document.querySelectorAll('.spx-card')[1].innerText.includes(document.querySelector('.pd-dong b').textContent)")); g.locator('.pd-dong .x').click(); g.wait_for_timeout(1300)
         D('khong con ten hieu ung sot',g.evaluate("![...document.querySelectorAll('*')].some(e=>e.style.viewTransitionName)"))
         g.evaluate("moP('glupro',null)"); g.wait_for_timeout(500); D('Glupro thieu cach pha: khong 3 o, co nhan kcal',g.locator('.pd-ba').count()==0 and g.locator('.phero .kc').count()==1)
         g.locator('.pactbar .btnP').click(); g.wait_for_timeout(800); D('Tu van khach mo buoc 1',g.evaluate("S.tab+S.step+document.getElementById('sheet').classList.contains('open')")=='tuvan1false',g.evaluate("[S.tab,S.step]"))

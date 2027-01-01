@@ -2425,10 +2425,11 @@ var sheet=document.getElementById('sheet'),sheetin=document.getElementById('shee
    hoặc bật giảm chuyển động: mở / đóng thẳng như cũ. openP / closeP giữ nguyên (đồng bộ) cho các chỗ gọi khác + nút Back. */
 function spBay(lam,tu,den){ var re=false; try{ re=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
  if(!document.startViewTransition||re||document.hidden||!tu) return lam();
- var H=document.documentElement; H.classList.add('sp-bay'); tu.style.viewTransitionName='sp-anh';
- var t=document.startViewTransition(function(){ tu.style.viewTransitionName=''; lam(); var d=den(); if(d)d.style.viewTransitionName='sp-anh'; });
+ var H=document.documentElement,gan=null; H.classList.add('sp-bay'); tu.style.viewTransitionName='sp-anh';
+ var t=document.startViewTransition(function(){ tu.style.viewTransitionName=''; lam(); gan=den(); if(gan)gan.style.viewTransitionName='sp-anh'; });
  t.updateCallbackDone.catch(function(e){ console.error('Đổi màn sản phẩm lỗi:',e); });
- var xong=function(){ var d=den(); if(d)d.style.viewTransitionName=''; H.classList.remove('sp-bay'); }; t.finished.then(xong,xong); }
+ /* gỡ đúng thẻ ĐÃ gắn: chạm nhanh sang sản phẩm khác thì den() đã trỏ thẻ mới */
+ var xong=function(){ if(gan)gan.style.viewTransitionName=''; H.classList.remove('sp-bay'); }; t.finished.then(xong,xong); }
 var _spThe=null;
 (function(){ var s=document.querySelector('.sheet-panel'); if(s)s.addEventListener('scroll',function(){ var d=s.querySelector('.pd-dong'),h=spHero(); if(d)d.classList.toggle('cuon',!!h&&h.getBoundingClientRect().bottom<s.getBoundingClientRect().top+100); },{passive:true}); })();
 function spHero(){ return document.querySelector('#sheetin .phero'); }
